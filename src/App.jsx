@@ -192,8 +192,8 @@ function App() {
                 {/* seccion de postres de la api */}
                 {mostrar('postres') && (
                     <section id="postres" className="menu-section">
-                        <h2 className="menu-section__title">Postres con café</h2>
-                        <p className="menu-section__subtitle">Dulces que llevan café entre sus ingredientes.</p>
+                        <h2 className="menu-section__title">Postres</h2>
+                        <p className="menu-section__subtitle">Dulces para acompañar tu café.</p>
 
                         <Estado
                             loading={loadingPostres}
