@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import SearchBar from './components/SearchBar';
+import Filtros from './components/Filtros';
 import MenuCard from './components/MenuCard';
 import Estado from './components/Estado';
 import DetalleModal from './components/DetalleModal';
@@ -148,13 +149,12 @@ function App() {
                 {/* barra de busqueda */}
                 <SearchBar valor={busqueda} onCambiar={setBusqueda} />
 
-                {/* casillas temporales hasta que este filtros del issue 16 */}
-                <div className="menu-section" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center', paddingTop: 0, paddingBottom: 0 }}>
-                    <label><input type="checkbox" checked={mostrar('cafes')} onChange={() => cambiarCategoria('cafes')} /> Cafés</label>
-                    <label><input type="checkbox" checked={mostrar('postres')} onChange={() => cambiarCategoria('postres')} /> Postres</label>
-                    <label><input type="checkbox" checked={mostrar('bebidas')} onChange={() => cambiarCategoria('bebidas')} /> Bebidas</label>
-                    <button onClick={() => setCategorias(TODAS)} disabled={categorias.length === TODAS.length}>Ver todo</button>
-                </div>
+                {/* botones para elegir categorias */}
+                <Filtros
+                    categorias={categorias}
+                    onCambiar={cambiarCategoria}
+                    onVerTodo={() => setCategorias(TODAS)}
+                />
 
                 {/* aviso si no hay ninguna categoria elegida */}
                 {categorias.length === 0 && (
