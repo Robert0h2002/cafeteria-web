@@ -2,12 +2,18 @@ import { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import MenuCard from './components/MenuCard';
+import DetalleModal from './components/DetalleModal';
 import Estado from './components/Estado';
 import Footer from './components/Footer';
 import { obtenerBebidas, obtenerPostres } from './services/spoonacular';
 import cafes from './data/cafes';
 
 function App() {
+    // Búsqueda (#11)
+    const [busqueda, setBusqueda] = useState('');
+
+    // Modal de detalle (#15)
+    const [productoSeleccionado, setProductoSeleccionado] = useState(null);
 
     // Bebidas (API)
     const [bebidas, setBebidas] = useState([]);
@@ -57,6 +63,33 @@ function App() {
         cargarPostres();
     }, [intentoPostres]);
 
+    // Abre el modal con el producto seleccionado
+    const abrirDetalle = (item) => {
+        setProductoSeleccionado({
+            titulo: item.titulo,
+            imagen: item.imagen,
+            resumen: item.resumen || item.descripcion,
+            minutos: item.minutos,
+            porciones: item.porciones,
+            ingredientes: item.ingredientes,
+        });
+    };
+
+    // Lógica de filtrado (#11)
+    const termino = busqueda.trim().toLowerCase();
+
+    const cafesFiltrados = cafes.filter((cafe) =>
+        cafe.titulo.toLowerCase().includes(termino)
+    );
+
+    const postresFiltrados = postres.filter((postre) =>
+        postre.titulo.toLowerCase().includes(termino)
+    );
+
+    const bebidasFiltradas = bebidas.filter((bebida) =>
+        bebida.titulo.toLowerCase().includes(termino)
+    );
+
     return (
         <>
             <Header />
@@ -69,18 +102,25 @@ function App() {
                     <h2 className="menu-section__title">Nuestros cafés</h2>
                     <p className="menu-section__subtitle">Preparados con café boliviano.</p>
 
-                    <div className="menu-grid">
-                        {cafes.map((cafe) => (
-                            <MenuCard
-                                key={cafe.id}
-                                title={cafe.titulo}
-                                image={cafe.imagen}
-                                tag="Café"
-                                description={cafe.descripcion}
-                                price={cafe.precio}
-                            />
-                        ))}
-                    </div>
+                    {cafesFiltrados.length === 0 ? (
+                        <p className="menu-section__empty">
+                            No hay cafés que coincidan con &ldquo;{busqueda}&rdquo;.
+                        </p>
+                    ) : (
+                        <div className="menu-grid">
+                            {cafesFiltrados.map((cafe) => (
+                                <MenuCard
+                                    key={cafe.id}
+                                    title={cafe.titulo}
+                                    image={cafe.imagen}
+                                    tag="Café"
+                                    description={cafe.descripcion}
+                                    price={cafe.precio}
+                                    onClick={() => abrirDetalle(cafe)}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </section>
 
                 {/* Postres: API de Spoonacular */}
@@ -91,18 +131,19 @@ function App() {
                     <Estado
                         loading={loadingPostres}
                         error={errorPostres}
-                        vacio={postres.length === 0}
+                        vacio={!loadingPostres && !errorPostres && postresFiltrados.length === 0}
                         onReintentar={() => setIntentoPostres(intentoPostres + 1)}
                     />
 
-                    {!loadingPostres && !errorPostres && (
+                    {!loadingPostres && !errorPostres && postresFiltrados.length > 0 && (
                         <div className="menu-grid">
-                            {postres.map((postre) => (
+                            {postresFiltrados.map((postre) => (
                                 <MenuCard
                                     key={postre.id}
                                     title={postre.titulo}
                                     image={postre.imagen}
                                     tag="Postre"
+                                    onClick={() => abrirDetalle(postre)}
                                 />
                             ))}
                         </div>
@@ -117,24 +158,30 @@ function App() {
                     <Estado
                         loading={loadingBebidas}
                         error={errorBebidas}
-                        vacio={bebidas.length === 0}
+                        vacio={!loadingBebidas && !errorBebidas && bebidasFiltradas.length === 0}
                         onReintentar={() => setIntentoBebidas(intentoBebidas + 1)}
                     />
 
-                    {!loadingBebidas && !errorBebidas && (
+                    {!loadingBebidas && !errorBebidas && bebidasFiltradas.length > 0 && (
                         <div className="menu-grid">
-                            {bebidas.map((bebida) => (
+                            {bebidasFiltradas.map((bebida) => (
                                 <MenuCard
                                     key={bebida.id}
                                     title={bebida.titulo}
                                     image={bebida.imagen}
                                     tag="Bebida"
+                                    onClick={() => abrirDetalle(bebida)}
                                 />
                             ))}
                         </div>
                     )}
                 </section>
             </main>
+
+            <DetalleModal
+                producto={productoSeleccionado}
+                onCerrar={() => setProductoSeleccionado(null)}
+            />
 
             <Footer />
         </>
