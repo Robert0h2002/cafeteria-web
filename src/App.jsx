@@ -4,6 +4,7 @@ import Hero from './components/Hero';
 import SearchBar from './components/SearchBar';
 import MenuCard from './components/MenuCard';
 import Estado from './components/Estado';
+import DetalleModal from './components/DetalleModal';
 import Footer from './components/Footer';
 import { obtenerBebidas, obtenerPostres, obtenerDetalle } from './services/spoonacular';
 import cafes from './data/cafes';
@@ -101,12 +102,9 @@ function App() {
 
     // estados del detalle
     const [productoSeleccionado, setProductoSeleccionado] = useState(null);
-    const [loadingDetalle, setLoadingDetalle] = useState(false);
-    const [errorDetalle, setErrorDetalle] = useState(null);
 
     // abre el detalle de un cafe propio con sus datos
     const abrirCafe = (cafe) => {
-        setErrorDetalle(null);
         setProductoSeleccionado({
             id: cafe.id,
             titulo: cafe.titulo,
@@ -120,18 +118,15 @@ function App() {
     // abre el detalle de una receta y lo pide a la api
     const abrirReceta = async (receta) => {
         // muestra lo que ya se tiene mientras llega el resto
-        setProductoSeleccionado({ ...receta, ingredientes: [] });
+        setProductoSeleccionado({ ...receta, resumen: 'Cargando el detalle...', ingredientes: [] });
         try {
-            setLoadingDetalle(true);
-            setErrorDetalle(null);
             const detalle = await obtenerDetalle(receta.id);
             // solo si sigue abierta la misma receta
             setProductoSeleccionado((actual) => (actual && actual.id === detalle.id ? detalle : actual));
         } catch (err) {
             console.error(err);
-            setErrorDetalle(err.message);
-        } finally {
-            setLoadingDetalle(false);
+            // muestra el error dentro de la ventana
+            setProductoSeleccionado((actual) => (actual && actual.id === receta.id ? { ...actual, resumen: err.message } : actual));
         }
     };
 
@@ -253,42 +248,8 @@ function App() {
                 )}
             </main>
 
-            {/* detalle temporal hasta que este la ventana del issue 15 */}
-            {productoSeleccionado && (
-                <div
-                    onClick={cerrarDetalle}
-                    style={{ position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', zIndex: 200 }}
-                >
-                    <div
-                        onClick={(e) => e.stopPropagation()}
-                        style={{ background: 'var(--color-card)', color: 'var(--color-text)', borderRadius: 'var(--radius)', padding: '24px', maxWidth: '520px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }}
-                    >
-                        <button onClick={cerrarDetalle} style={{ float: 'right' }}>✕</button>
-                        <img src={productoSeleccionado.imagen} alt={productoSeleccionado.titulo} style={{ borderRadius: '8px', margin: '32px 0 16px' }} />
-                        <h2>{productoSeleccionado.titulo}</h2>
-
-                        {loadingDetalle && <p>Cargando el detalle...</p>}
-                        {errorDetalle && <p>{errorDetalle}</p>}
-
-                        {productoSeleccionado.resumen && <p>{productoSeleccionado.resumen}</p>}
-                        {productoSeleccionado.precio && <p><strong>Bs {productoSeleccionado.precio}</strong></p>}
-                        {productoSeleccionado.minutos && (
-                            <p>Listo en {productoSeleccionado.minutos} minutos · {productoSeleccionado.porciones} porciones</p>
-                        )}
-
-                        {productoSeleccionado.ingredientes.length > 0 && (
-                            <>
-                                <h3 style={{ marginTop: '16px' }}>Ingredientes</h3>
-                                <ul style={{ paddingLeft: '20px' }}>
-                                    {productoSeleccionado.ingredientes.map((ingrediente, i) => (
-                                        <li key={i}>{ingrediente}</li>
-                                    ))}
-                                </ul>
-                            </>
-                        )}
-                    </div>
-                </div>
-            )}
+            {/* ventana con el detalle del producto */}
+            <DetalleModal producto={productoSeleccionado} onCerrar={cerrarDetalle} />
 
             {/* pie de pagina */}
             <Footer />
