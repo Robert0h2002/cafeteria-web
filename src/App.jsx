@@ -13,6 +13,17 @@ function App() {
     // texto que se escribe en el buscador
     const [busqueda, setBusqueda] = useState('');
 
+    // categoria elegida guardada o todos por defecto
+    const [filtro, setFiltro] = useState(localStorage.getItem('filtro') || 'todos');
+
+    // guarda la categoria elegida para que siga al recargar
+    useEffect(() => {
+        localStorage.setItem('filtro', filtro);
+    }, [filtro]);
+
+    // una seccion se muestra si el filtro es todos o su categoria
+    const mostrar = (categoria) => filtro === 'todos' || filtro === categoria;
+
     // estados de las bebidas
     const [bebidas, setBebidas] = useState([]);
     const [loadingBebidas, setLoadingBebidas] = useState(true);
@@ -130,85 +141,99 @@ function App() {
                 {/* barra de busqueda */}
                 <SearchBar valor={busqueda} onCambiar={setBusqueda} />
 
-                {/* seccion de cafes propios */}
-                <section id="menu" className="menu-section">
-                    <h2 className="menu-section__title">Nuestros cafés</h2>
-                    <p className="menu-section__subtitle">Preparados con café boliviano.</p>
+                {/* botones temporales hasta que este filtros del issue 16 */}
+                <div className="menu-section" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: 0, paddingBottom: 0 }}>
+                    <button onClick={() => setFiltro('todos')} disabled={filtro === 'todos'}>Todos</button>
+                    <button onClick={() => setFiltro('cafes')} disabled={filtro === 'cafes'}>Cafés</button>
+                    <button onClick={() => setFiltro('postres')} disabled={filtro === 'postres'}>Postres</button>
+                    <button onClick={() => setFiltro('bebidas')} disabled={filtro === 'bebidas'}>Bebidas</button>
+                </div>
 
-                    {cafesFiltrados.length === 0 ? (
-                        <p className="menu-section__empty">
-                            No hay cafés que coincidan con "{busqueda}".
-                        </p>
-                    ) : (
-                        <div className="menu-grid">
-                            {cafesFiltrados.map((cafe) => (
-                                <MenuCard
-                                    key={cafe.id}
-                                    onClick={() => abrirCafe(cafe)}
-                                    title={cafe.titulo}
-                                    image={cafe.imagen}
-                                    tag="Café"
-                                    description={cafe.descripcion}
-                                    price={cafe.precio}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </section>
+                {/* seccion de cafes propios */}
+                {mostrar('cafes') && (
+                    <section id="menu" className="menu-section">
+                        <h2 className="menu-section__title">Nuestros cafés</h2>
+                        <p className="menu-section__subtitle">Preparados con café boliviano.</p>
+
+                        {cafesFiltrados.length === 0 ? (
+                            <p className="menu-section__empty">
+                                No hay cafés que coincidan con "{busqueda}".
+                            </p>
+                        ) : (
+                            <div className="menu-grid">
+                                {cafesFiltrados.map((cafe) => (
+                                    <MenuCard
+                                        key={cafe.id}
+                                        onClick={() => abrirCafe(cafe)}
+                                        title={cafe.titulo}
+                                        image={cafe.imagen}
+                                        tag="Café"
+                                        description={cafe.descripcion}
+                                        price={cafe.precio}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                )}
 
                 {/* seccion de postres de la api */}
-                <section id="postres" className="menu-section">
-                    <h2 className="menu-section__title">Postres con café</h2>
-                    <p className="menu-section__subtitle">Dulces que llevan café entre sus ingredientes.</p>
+                {mostrar('postres') && (
+                    <section id="postres" className="menu-section">
+                        <h2 className="menu-section__title">Postres con café</h2>
+                        <p className="menu-section__subtitle">Dulces que llevan café entre sus ingredientes.</p>
 
-                    <Estado
-                        loading={loadingPostres}
-                        error={errorPostres}
-                        vacio={!loadingPostres && !errorPostres && postresFiltrados.length === 0}
-                        onReintentar={() => setIntentoPostres(intentoPostres + 1)}
-                    />
+                        <Estado
+                            loading={loadingPostres}
+                            error={errorPostres}
+                            vacio={!loadingPostres && !errorPostres && postresFiltrados.length === 0}
+                            onReintentar={() => setIntentoPostres(intentoPostres + 1)}
+                        />
 
-                    {!loadingPostres && !errorPostres && postresFiltrados.length > 0 && (
-                        <div className="menu-grid">
-                            {postresFiltrados.map((postre) => (
-                                <MenuCard
-                                    key={postre.id}
-                                    onClick={() => abrirReceta(postre)}
-                                    title={postre.titulo}
-                                    image={postre.imagen}
-                                    tag="Postre"
-                                />
-                            ))}
-                        </div>
-                    )}
-                </section>
+                        {!loadingPostres && !errorPostres && postresFiltrados.length > 0 && (
+                            <div className="menu-grid">
+                                {postresFiltrados.map((postre) => (
+                                    <MenuCard
+                                        key={postre.id}
+                                        onClick={() => abrirReceta(postre)}
+                                        title={postre.titulo}
+                                        image={postre.imagen}
+                                        tag="Postre"
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                )}
 
                 {/* seccion de bebidas de la api */}
-                <section id="bebidas" className="menu-section">
-                    <h2 className="menu-section__title">Bebidas especiales</h2>
-                    <p className="menu-section__subtitle">Smoothies, tés y batidos para acompañar.</p>
+                {mostrar('bebidas') && (
+                    <section id="bebidas" className="menu-section">
+                        <h2 className="menu-section__title">Bebidas especiales</h2>
+                        <p className="menu-section__subtitle">Smoothies, tés y batidos para acompañar.</p>
 
-                    <Estado
-                        loading={loadingBebidas}
-                        error={errorBebidas}
-                        vacio={!loadingBebidas && !errorBebidas && bebidasFiltradas.length === 0}
-                        onReintentar={() => setIntentoBebidas(intentoBebidas + 1)}
-                    />
+                        <Estado
+                            loading={loadingBebidas}
+                            error={errorBebidas}
+                            vacio={!loadingBebidas && !errorBebidas && bebidasFiltradas.length === 0}
+                            onReintentar={() => setIntentoBebidas(intentoBebidas + 1)}
+                        />
 
-                    {!loadingBebidas && !errorBebidas && bebidasFiltradas.length > 0 && (
-                        <div className="menu-grid">
-                            {bebidasFiltradas.map((bebida) => (
-                                <MenuCard
-                                    key={bebida.id}
-                                    onClick={() => abrirReceta(bebida)}
-                                    title={bebida.titulo}
-                                    image={bebida.imagen}
-                                    tag="Bebida"
-                                />
-                            ))}
-                        </div>
-                    )}
-                </section>
+                        {!loadingBebidas && !errorBebidas && bebidasFiltradas.length > 0 && (
+                            <div className="menu-grid">
+                                {bebidasFiltradas.map((bebida) => (
+                                    <MenuCard
+                                        key={bebida.id}
+                                        onClick={() => abrirReceta(bebida)}
+                                        title={bebida.titulo}
+                                        image={bebida.imagen}
+                                        tag="Bebida"
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                )}
             </main>
 
             {/* detalle temporal hasta que este la ventana del issue 15 */}
