@@ -1,11 +1,13 @@
 import '../css/components/filtros.css';
 
+// categorias que se pueden elegir
 const OPCIONES_CATEGORIAS = [
   { valor: 'cafes', etiqueta: 'Cafés' },
   { valor: 'postres', etiqueta: 'Postres' },
   { valor: 'bebidas', etiqueta: 'Bebidas' },
 ];
 
+// botones para elegir una o varias categorias
 function Filtros({ categorias = [], onCambiar, onVerTodo }) {
   return (
     <div className="filtros" role="group" aria-label="Filtrar categorías del menú">

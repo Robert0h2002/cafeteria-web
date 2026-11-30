@@ -1,6 +1,8 @@
 import '../css/components/detalle-modal.css';
 
+// ventana con el detalle de un producto
 function DetalleModal({ producto, onCerrar }) {
+  // si no hay producto elegido no se muestra nada
   if (!producto) return null;
 
   const {
@@ -10,6 +12,7 @@ function DetalleModal({ producto, onCerrar }) {
     minutos,
     porciones,
     ingredientes,
+    precio,
   } = producto;
 
   return (
@@ -29,6 +32,10 @@ function DetalleModal({ producto, onCerrar }) {
         )}
 
         <h2 className="modal__titulo">{titulo}</h2>
+
+        {precio && (
+          <p className="modal__precio">Bs {precio}</p>
+        )}
 
         {(minutos || porciones) && (
           <div className="modal__meta">

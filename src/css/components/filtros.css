@@ -26,6 +26,7 @@
   color: var(--color-primary);
 }
 
+/* categoria elegida */
 .filtros__opcion--activa {
   background-color: var(--color-primary);
   color: var(--color-card);
@@ -56,6 +57,7 @@
 }
 
 /* En celular bajan de línea y ocupan el ancho disponible */
+/* celular */
 @media (max-width: 600px) {
   .filtros {
     padding: 0 var(--spacing-medium);

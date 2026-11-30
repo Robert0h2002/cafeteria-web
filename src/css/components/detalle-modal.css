@@ -1,3 +1,4 @@
+/* fondo oscuro que cubre toda la pagina */
 .modal {
   position: fixed;
   inset: 0;
@@ -9,6 +10,7 @@
   z-index: 1000;
 }
 
+/* caja blanca con el detalle */
 .modal__contenido {
   position: relative;
   width: 100%;
@@ -58,6 +60,14 @@
 .modal__titulo {
   font-size: var(--font-size-large);
   color: var(--color-primary);
+}
+
+/* precio de los cafes propios */
+.modal__precio {
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-small);
 }
 
 .modal__meta {
