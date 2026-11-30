@@ -13,16 +13,28 @@ function App() {
     // texto que se escribe en el buscador
     const [busqueda, setBusqueda] = useState('');
 
-    // categoria elegida guardada o todos por defecto
-    const [filtro, setFiltro] = useState(localStorage.getItem('filtro') || 'todos');
+    // todas las categorias del menu
+    const TODAS = ['cafes', 'postres', 'bebidas'];
 
-    // guarda la categoria elegida para que siga al recargar
+    // categorias elegidas guardadas o todas por defecto
+    const [categorias, setCategorias] = useState(JSON.parse(localStorage.getItem('categorias')) || TODAS);
+
+    // guarda las categorias elegidas para que sigan al recargar
     useEffect(() => {
-        localStorage.setItem('filtro', filtro);
-    }, [filtro]);
+        localStorage.setItem('categorias', JSON.stringify(categorias));
+    }, [categorias]);
 
-    // una seccion se muestra si el filtro es todos o su categoria
-    const mostrar = (categoria) => filtro === 'todos' || filtro === categoria;
+    // marca o desmarca una categoria
+    const cambiarCategoria = (categoria) => {
+        if (categorias.includes(categoria)) {
+            setCategorias(categorias.filter((c) => c !== categoria));
+        } else {
+            setCategorias([...categorias, categoria]);
+        }
+    };
+
+    // una seccion se muestra si su categoria esta elegida
+    const mostrar = (categoria) => categorias.includes(categoria);
 
     // estados de las bebidas
     const [bebidas, setBebidas] = useState([]);
@@ -141,13 +153,18 @@ function App() {
                 {/* barra de busqueda */}
                 <SearchBar valor={busqueda} onCambiar={setBusqueda} />
 
-                {/* botones temporales hasta que este filtros del issue 16 */}
-                <div className="menu-section" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: 0, paddingBottom: 0 }}>
-                    <button onClick={() => setFiltro('todos')} disabled={filtro === 'todos'}>Todos</button>
-                    <button onClick={() => setFiltro('cafes')} disabled={filtro === 'cafes'}>Cafés</button>
-                    <button onClick={() => setFiltro('postres')} disabled={filtro === 'postres'}>Postres</button>
-                    <button onClick={() => setFiltro('bebidas')} disabled={filtro === 'bebidas'}>Bebidas</button>
+                {/* casillas temporales hasta que este filtros del issue 16 */}
+                <div className="menu-section" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center', paddingTop: 0, paddingBottom: 0 }}>
+                    <label><input type="checkbox" checked={mostrar('cafes')} onChange={() => cambiarCategoria('cafes')} /> Cafés</label>
+                    <label><input type="checkbox" checked={mostrar('postres')} onChange={() => cambiarCategoria('postres')} /> Postres</label>
+                    <label><input type="checkbox" checked={mostrar('bebidas')} onChange={() => cambiarCategoria('bebidas')} /> Bebidas</label>
+                    <button onClick={() => setCategorias(TODAS)} disabled={categorias.length === TODAS.length}>Ver todo</button>
                 </div>
+
+                {/* aviso si no hay ninguna categoria elegida */}
+                {categorias.length === 0 && (
+                    <p className="menu-section" style={{ textAlign: 'center' }}>Elige al menos una categoría para ver el menú.</p>
+                )}
 
                 {/* seccion de cafes propios */}
                 {mostrar('cafes') && (
