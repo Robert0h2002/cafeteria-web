@@ -12,6 +12,7 @@
   color: var(--color-text);
 }
 
+/* campo y boton en una fila */
 .search-bar__controls {
   display: flex;
   gap: var(--spacing-small);
@@ -59,11 +60,13 @@
   color: var(--color-primary);
 }
 
+/* boton apagado si no hay texto */
 .search-bar__boton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
+/* celular campo y boton uno debajo del otro */
 @media (max-width: 600px) {
   .search-bar {
     padding: 0 var(--spacing-medium);

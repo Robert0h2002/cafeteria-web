@@ -1,10 +1,13 @@
 import '../css/components/search-bar.css';
 
+// barra de busqueda con boton limpiar
 function SearchBar({ valor, onCambiar }) {
+  // avisa a app el texto nuevo
   const manejarCambio = (e) => {
     onCambiar(e.target.value);
   };
 
+  // deja el buscador vacio
   const manejarLimpiar = () => {
     onCambiar('');
   };
