@@ -193,7 +193,7 @@ function App() {
                 {mostrar('postres') && (
                     <section id="postres" className="menu-section">
                         <h2 className="menu-section__title">Postres</h2>
-                        <p className="menu-section__subtitle">Dulces para acompañar tu café.</p>
+                        <p className="menu-section__subtitle">Dulces para acompañar tu café o bebida.</p>
 
                         <Estado
                             loading={loadingPostres}
