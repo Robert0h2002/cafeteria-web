@@ -1,27 +1,56 @@
 import { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import SearchBar from './components/SearchBar';
+import Filtros from './components/Filtros';
 import MenuCard from './components/MenuCard';
 import Estado from './components/Estado';
+import DetalleModal from './components/DetalleModal';
 import Footer from './components/Footer';
-import { obtenerBebidas, obtenerPostres } from './services/spoonacular';
+import { obtenerBebidas, obtenerPostres, obtenerDetalle } from './services/spoonacular';
 import cafes from './data/cafes';
 
+// componente principal de la pagina
 function App() {
+    // texto que se escribe en el buscador
+    const [busqueda, setBusqueda] = useState('');
 
-    // Bebidas (API)
+    // todas las categorias del menu
+    const TODAS = ['cafes', 'postres', 'bebidas'];
+
+    // categorias elegidas guardadas o todas por defecto
+    const [categorias, setCategorias] = useState(JSON.parse(localStorage.getItem('categorias')) || TODAS);
+
+    // guarda las categorias elegidas para que sigan al recargar
+    useEffect(() => {
+        localStorage.setItem('categorias', JSON.stringify(categorias));
+    }, [categorias]);
+
+    // marca o desmarca una categoria
+    const cambiarCategoria = (categoria) => {
+        if (categorias.includes(categoria)) {
+            setCategorias(categorias.filter((c) => c !== categoria));
+        } else {
+            setCategorias([...categorias, categoria]);
+        }
+    };
+
+    // una seccion se muestra si su categoria esta elegida
+    const mostrar = (categoria) => categorias.includes(categoria);
+
+    // estados de las bebidas
     const [bebidas, setBebidas] = useState([]);
     const [loadingBebidas, setLoadingBebidas] = useState(true);
     const [errorBebidas, setErrorBebidas] = useState(null);
     const [intentoBebidas, setIntentoBebidas] = useState(0);
 
-    // Postres con café (API)
+    // estados de los postres
     const [postres, setPostres] = useState([]);
     const [loadingPostres, setLoadingPostres] = useState(true);
     const [errorPostres, setErrorPostres] = useState(null);
     const [intentoPostres, setIntentoPostres] = useState(0);
 
-    // Carga las bebidas al iniciar y cada vez que se pulsa "Reintentar"
+    // carga las bebidas al iniciar y al reintentar
     useEffect(() => {
         const cargarBebidas = async () => {
             try {
@@ -39,7 +68,7 @@ function App() {
         cargarBebidas();
     }, [intentoBebidas]);
 
-    // Carga los postres al iniciar y cada vez que se pulsa "Reintentar"
+    // carga los postres al iniciar y al reintentar
     useEffect(() => {
         const cargarPostres = async () => {
             try {
@@ -57,85 +86,172 @@ function App() {
         cargarPostres();
     }, [intentoPostres]);
 
+    // filtra lo que se ve en la pagina segun lo escrito
+    const termino = busqueda.trim().toLowerCase();
+
+    const cafesFiltrados = cafes.filter((cafe) =>
+        cafe.titulo.toLowerCase().includes(termino)
+    );
+
+    const postresFiltrados = postres.filter((postre) =>
+        postre.titulo.toLowerCase().includes(termino)
+    );
+
+    const bebidasFiltradas = bebidas.filter((bebida) =>
+        bebida.titulo.toLowerCase().includes(termino)
+    );
+
+    // estados del detalle
+    const [productoSeleccionado, setProductoSeleccionado] = useState(null);
+
+    // abre el detalle de un cafe propio con sus datos
+    const abrirCafe = (cafe) => {
+        setProductoSeleccionado({
+            id: cafe.id,
+            titulo: cafe.titulo,
+            imagen: cafe.imagen,
+            resumen: cafe.descripcion,
+            precio: cafe.precio,
+            ingredientes: []
+        });
+    };
+
+    // abre el detalle de una receta y lo pide a la api
+    const abrirReceta = async (receta) => {
+        // muestra lo que ya se tiene mientras llega el resto
+        setProductoSeleccionado({ ...receta, resumen: 'Cargando el detalle...', ingredientes: [] });
+        try {
+            const detalle = await obtenerDetalle(receta.id);
+            // solo si sigue abierta la misma receta
+            setProductoSeleccionado((actual) => (actual && actual.id === detalle.id ? detalle : actual));
+        } catch (err) {
+            console.error(err);
+            // muestra el error dentro de la ventana
+            setProductoSeleccionado((actual) => (actual && actual.id === receta.id ? { ...actual, resumen: err.message } : actual));
+        }
+    };
+
+    // cierra la ventana del detalle
+    const cerrarDetalle = () => {
+        setProductoSeleccionado(null);
+    };
+
+    // lo que se muestra en pantalla
     return (
         <>
+            {/* encabezado con modo oscuro */}
             <Header />
 
             <main>
+                {/* portada */}
                 <Hero />
 
-                {/* Cafés: datos propios (src/data/cafes.js) */}
-                <section id="menu" className="menu-section">
-                    <h2 className="menu-section__title">Nuestros cafés</h2>
-                    <p className="menu-section__subtitle">Preparados con café boliviano.</p>
+                {/* barra de busqueda */}
+                <SearchBar valor={busqueda} onCambiar={setBusqueda} />
 
-                    <div className="menu-grid">
-                        {cafes.map((cafe) => (
-                            <MenuCard
-                                key={cafe.id}
-                                title={cafe.titulo}
-                                image={cafe.imagen}
-                                tag="Café"
-                                description={cafe.descripcion}
-                                price={cafe.precio}
-                            />
-                        ))}
-                    </div>
-                </section>
+                {/* botones para elegir categorias */}
+                <Filtros
+                    categorias={categorias}
+                    onCambiar={cambiarCategoria}
+                    onVerTodo={() => setCategorias(TODAS)}
+                />
 
-                {/* Postres: API de Spoonacular */}
-                <section id="postres" className="menu-section">
-                    <h2 className="menu-section__title">Postres con café</h2>
-                    <p className="menu-section__subtitle">Dulces que llevan café entre sus ingredientes.</p>
+                {/* aviso si no hay ninguna categoria elegida */}
+                {categorias.length === 0 && (
+                    <p className="menu-section" style={{ textAlign: 'center' }}>Elige al menos una categoría para ver el menú.</p>
+                )}
 
-                    <Estado
-                        loading={loadingPostres}
-                        error={errorPostres}
-                        vacio={postres.length === 0}
-                        onReintentar={() => setIntentoPostres(intentoPostres + 1)}
-                    />
+                {/* seccion de cafes propios */}
+                {mostrar('cafes') && (
+                    <section id="menu" className="menu-section">
+                        <h2 className="menu-section__title">Nuestros cafés</h2>
+                        <p className="menu-section__subtitle">Preparados con café boliviano.</p>
 
-                    {!loadingPostres && !errorPostres && (
-                        <div className="menu-grid">
-                            {postres.map((postre) => (
-                                <MenuCard
-                                    key={postre.id}
-                                    title={postre.titulo}
-                                    image={postre.imagen}
-                                    tag="Postre"
-                                />
-                            ))}
-                        </div>
-                    )}
-                </section>
+                        {cafesFiltrados.length === 0 ? (
+                            <p className="menu-section__empty">
+                                No hay cafés que coincidan con "{busqueda}".
+                            </p>
+                        ) : (
+                            <div className="menu-grid">
+                                {cafesFiltrados.map((cafe) => (
+                                    <MenuCard
+                                        key={cafe.id}
+                                        onClick={() => abrirCafe(cafe)}
+                                        title={cafe.titulo}
+                                        image={cafe.imagen}
+                                        tag="Café"
+                                        description={cafe.descripcion}
+                                        price={cafe.precio}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                )}
 
-                {/* Bebidas: API de Spoonacular */}
-                <section id="bebidas" className="menu-section">
-                    <h2 className="menu-section__title">Bebidas especiales</h2>
-                    <p className="menu-section__subtitle">Smoothies, tés y batidos para acompañar.</p>
+                {/* seccion de postres de la api */}
+                {mostrar('postres') && (
+                    <section id="postres" className="menu-section">
+                        <h2 className="menu-section__title">Postres con café</h2>
+                        <p className="menu-section__subtitle">Dulces que llevan café entre sus ingredientes.</p>
 
-                    <Estado
-                        loading={loadingBebidas}
-                        error={errorBebidas}
-                        vacio={bebidas.length === 0}
-                        onReintentar={() => setIntentoBebidas(intentoBebidas + 1)}
-                    />
+                        <Estado
+                            loading={loadingPostres}
+                            error={errorPostres}
+                            vacio={!loadingPostres && !errorPostres && postresFiltrados.length === 0}
+                            onReintentar={() => setIntentoPostres(intentoPostres + 1)}
+                        />
 
-                    {!loadingBebidas && !errorBebidas && (
-                        <div className="menu-grid">
-                            {bebidas.map((bebida) => (
-                                <MenuCard
-                                    key={bebida.id}
-                                    title={bebida.titulo}
-                                    image={bebida.imagen}
-                                    tag="Bebida"
-                                />
-                            ))}
-                        </div>
-                    )}
-                </section>
+                        {!loadingPostres && !errorPostres && postresFiltrados.length > 0 && (
+                            <div className="menu-grid">
+                                {postresFiltrados.map((postre) => (
+                                    <MenuCard
+                                        key={postre.id}
+                                        onClick={() => abrirReceta(postre)}
+                                        title={postre.titulo}
+                                        image={postre.imagen}
+                                        tag="Postre"
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                )}
+
+                {/* seccion de bebidas de la api */}
+                {mostrar('bebidas') && (
+                    <section id="bebidas" className="menu-section">
+                        <h2 className="menu-section__title">Bebidas especiales</h2>
+                        <p className="menu-section__subtitle">Smoothies, tés y batidos para acompañar.</p>
+
+                        <Estado
+                            loading={loadingBebidas}
+                            error={errorBebidas}
+                            vacio={!loadingBebidas && !errorBebidas && bebidasFiltradas.length === 0}
+                            onReintentar={() => setIntentoBebidas(intentoBebidas + 1)}
+                        />
+
+                        {!loadingBebidas && !errorBebidas && bebidasFiltradas.length > 0 && (
+                            <div className="menu-grid">
+                                {bebidasFiltradas.map((bebida) => (
+                                    <MenuCard
+                                        key={bebida.id}
+                                        onClick={() => abrirReceta(bebida)}
+                                        title={bebida.titulo}
+                                        image={bebida.imagen}
+                                        tag="Bebida"
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                )}
             </main>
 
+            {/* ventana con el detalle del producto */}
+            <DetalleModal producto={productoSeleccionado} onCerrar={cerrarDetalle} />
+
+            {/* pie de pagina */}
             <Footer />
         </>
     );
