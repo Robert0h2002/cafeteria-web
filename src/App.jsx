@@ -8,7 +8,8 @@ import Estado from './components/Estado';
 import DetalleModal from './components/DetalleModal';
 import Footer from './components/Footer';
 import { obtenerBebidas, obtenerPostres, obtenerDetalle } from './services/spoonacular';
-import cafes from './data/cafes';
+import { obtenerCafes } from './services/sampleapis';
+import cafesLocales from './data/cafes';
 
 // componente principal de la pagina
 function App() {
@@ -37,6 +38,28 @@ function App() {
 
     // una seccion se muestra si su categoria esta elegida
     const mostrar = (categoria) => categorias.includes(categoria);
+
+    // estados de los cafes
+    const [cafes, setCafes] = useState([]);
+    const [loadingCafes, setLoadingCafes] = useState(true);
+    const [avisoCafes, setAvisoCafes] = useState(null);
+
+    // carga los cafes de sample apis y si falla usa los nuestros
+    useEffect(() => {
+        const cargarCafes = async () => {
+            try {
+                const datos = await obtenerCafes();
+                setCafes(datos);
+            } catch (err) {
+                console.error(err);
+                setCafes(cafesLocales);
+                setAvisoCafes('No se pudo conectar con la API de cafés, mostramos nuestro menú propio.');
+            } finally {
+                setLoadingCafes(false);
+            }
+        };
+        cargarCafes();
+    }, []);
 
     // estados de las bebidas
     const [bebidas, setBebidas] = useState([]);
@@ -112,7 +135,7 @@ function App() {
             imagen: cafe.imagen,
             resumen: cafe.descripcion,
             precio: cafe.precio,
-            ingredientes: []
+            ingredientes: cafe.ingredientes || []
         });
     };
 
@@ -165,13 +188,20 @@ function App() {
                 {mostrar('cafes') && (
                     <section id="menu" className="menu-section">
                         <h2 className="menu-section__title">Nuestros cafés</h2>
-                        <p className="menu-section__subtitle">Preparados con café boliviano.</p>
+                        <p className="menu-section__subtitle">Calientes y fríos, desde Sample APIs Coffee.</p>
 
-                        {cafesFiltrados.length === 0 ? (
-                            <p className="menu-section__empty">
-                                No hay cafés que coincidan con "{busqueda}".
-                            </p>
-                        ) : (
+                        {/* aviso si se usan los cafes propios */}
+                        {avisoCafes && (
+                            <p className="menu-section__subtitle">{avisoCafes}</p>
+                        )}
+
+                        <Estado
+                            loading={loadingCafes}
+                            error={null}
+                            vacio={!loadingCafes && cafesFiltrados.length === 0}
+                        />
+
+                        {!loadingCafes && cafesFiltrados.length > 0 && (
                             <div className="menu-grid">
                                 {cafesFiltrados.map((cafe) => (
                                     <MenuCard
