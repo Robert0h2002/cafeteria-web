@@ -1,0 +1,105 @@
+.carrito {
+  background-color: var(--color-card);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--spacing-large);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-medium);
+}
+
+.carrito__titulo {
+  font-size: var(--font-size-large);
+  color: var(--color-primary);
+}
+
+.carrito__vacio {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-base);
+}
+
+.carrito__lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+}
+
+.carrito__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-medium);
+  padding: var(--spacing-small) var(--spacing-medium);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  flex-wrap: wrap;
+}
+
+.carrito__nombre {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.carrito__precio {
+  font-size: var(--font-size-small);
+  color: var(--color-text-soft);
+}
+
+.carrito__controles {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+}
+
+.carrito__cantidad {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.carrito__btn,
+.carrito__quitar,
+.carrito__vaciar,
+.carrito__pedido {
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  padding: var(--spacing-small) var(--spacing-medium);
+  font-family: var(--font-family);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.carrito__btn,
+.carrito__quitar,
+.carrito__vaciar {
+  background-color: var(--color-card);
+  color: var(--color-text);
+}
+
+.carrito__pedido {
+  background-color: var(--color-primary);
+  color: var(--color-card);
+  border-color: var(--color-primary);
+  font-weight: 600;
+}
+
+.carrito__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: var(--font-size-base);
+  padding-top: var(--spacing-small);
+  border-top: 1px solid var(--color-border);
+}
+
+.carrito__acciones {
+  display: flex;
+  gap: var(--spacing-small);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
