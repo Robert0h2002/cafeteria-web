@@ -7,6 +7,10 @@ const CANTIDAD = 8;
 // ingredientes con alcohol que no queremos
 const SIN_ALCOHOL = 'rum,vodka,gin,tequila,whiskey,bourbon,wine,beer,liqueur,brandy,kahlua,champagne,vermouth';
 
+// precios en bs porque la api no los trae
+const PRECIO_POSTRE = 15;
+const PRECIO_BEBIDA = 16;
+
 // imagen por si la receta no trae foto
 const IMAGEN_RESPALDO = '/taza.svg';
 
@@ -65,14 +69,16 @@ const buscarRecetas = async (clave, filtros) => {
     return recetas;
 };
 
-// pide las bebidas mas populares
-export const obtenerBebidas = () => {
-    return buscarRecetas('menu-bebidas', 'type=beverage&sort=popularity');
+// pide las bebidas mas populares y les pone precio
+export const obtenerBebidas = async () => {
+    const bebidas = await buscarRecetas('menu-bebidas', 'type=beverage&sort=popularity');
+    return bebidas.map((bebida) => ({ ...bebida, precio: PRECIO_BEBIDA }));
 };
 
-// pide los postres que llevan cafe
-export const obtenerPostres = () => {
-    return buscarRecetas('menu-postres', 'type=dessert&includeIngredients=coffee&sort=popularity');
+// pide los postres que llevan cafe y les pone precio
+export const obtenerPostres = async () => {
+    const postres = await buscarRecetas('menu-postres', 'type=dessert&includeIngredients=coffee&sort=popularity');
+    return postres.map((postre) => ({ ...postre, precio: PRECIO_POSTRE }));
 };
 
 // quita las etiquetas html y deja las dos primeras oraciones

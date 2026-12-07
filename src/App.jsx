@@ -6,6 +6,7 @@ import Filtros from './components/Filtros';
 import MenuCard from './components/MenuCard';
 import Estado from './components/Estado';
 import DetalleModal from './components/DetalleModal';
+import Carrito from './components/Carrito';
 import Footer from './components/Footer';
 import { obtenerBebidas, obtenerPostres, obtenerDetalle } from './services/spoonacular';
 import { obtenerCafes } from './services/sampleapis';
@@ -151,7 +152,7 @@ function App() {
             // traduce el detalle al espanol
             const detalle = await traducirDetalle(original);
             // solo si sigue abierta la misma receta
-            setProductoSeleccionado((actual) => (actual && actual.id === detalle.id ? detalle : actual));
+            setProductoSeleccionado((actual) => (actual && actual.id === detalle.id ? { ...detalle, precio: receta.precio } : actual));
         } catch (err) {
             console.error(err);
             // muestra el error dentro de la ventana
@@ -164,11 +165,49 @@ function App() {
         setProductoSeleccionado(null);
     };
 
+    // carrito guardado o vacio por defecto
+    const [carrito, setCarrito] = useState(JSON.parse(localStorage.getItem('carrito')) || []);
+
+    // guarda el carrito para que siga al recargar
+    useEffect(() => {
+        localStorage.setItem('carrito', JSON.stringify(carrito));
+    }, [carrito]);
+
+    // agrega un producto o suma uno si ya esta
+    const agregarAlCarrito = (producto) => {
+        const existe = carrito.find((item) => item.id === producto.id);
+        if (existe) {
+            cambiarCantidad(producto.id, 1);
+        } else {
+            setCarrito([...carrito, { id: producto.id, titulo: producto.titulo, precio: producto.precio, cantidad: 1 }]);
+        }
+    };
+
+    // suma o resta cantidad y quita el producto si llega a cero
+    const cambiarCantidad = (id, cambio) => {
+        const actualizado = carrito.map((item) => (item.id === id ? { ...item, cantidad: item.cantidad + cambio } : item));
+        setCarrito(actualizado.filter((item) => item.cantidad > 0));
+    };
+
+    // quita un producto del carrito
+    const quitarDelCarrito = (id) => {
+        setCarrito(carrito.filter((item) => item.id !== id));
+    };
+
+    // deja el carrito sin productos
+    const vaciarCarrito = () => {
+        setCarrito([]);
+    };
+
+    // total en bs y cantidad de productos
+    const total = carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
+    const cantidadTotal = carrito.reduce((suma, item) => suma + item.cantidad, 0);
+
     // lo que se muestra en pantalla
     return (
         <>
-            {/* encabezado con modo oscuro */}
-            <Header />
+            {/* encabezado con modo oscuro y contador del carrito */}
+            <Header cantidadCarrito={cantidadTotal} />
 
             <main>
                 {/* portada */}
@@ -212,6 +251,7 @@ function App() {
                                     <MenuCard
                                         key={cafe.id}
                                         onClick={() => abrirCafe(cafe)}
+                                        onAgregar={() => agregarAlCarrito(cafe)}
                                         title={cafe.titulo}
                                         image={cafe.imagen}
                                         tag="Café"
@@ -243,9 +283,11 @@ function App() {
                                     <MenuCard
                                         key={postre.id}
                                         onClick={() => abrirReceta(postre)}
+                                        onAgregar={() => agregarAlCarrito(postre)}
                                         title={postre.titulo}
                                         image={postre.imagen}
                                         tag="Postre"
+                                        price={postre.precio}
                                     />
                                 ))}
                             </div>
@@ -272,19 +314,39 @@ function App() {
                                     <MenuCard
                                         key={bebida.id}
                                         onClick={() => abrirReceta(bebida)}
+                                        onAgregar={() => agregarAlCarrito(bebida)}
                                         title={bebida.titulo}
                                         image={bebida.imagen}
                                         tag="Bebida"
+                                        price={bebida.precio}
                                     />
                                 ))}
                             </div>
                         )}
                     </section>
                 )}
+
+                {/* carrito de compras */}
+                <section id="carrito" className="menu-section">
+                    <Carrito
+                        items={carrito}
+                        total={total}
+                        onCambiarCantidad={cambiarCantidad}
+                        onQuitar={quitarDelCarrito}
+                        onVaciar={vaciarCarrito}
+                    />
+                </section>
             </main>
 
             {/* ventana con el detalle del producto */}
-            <DetalleModal producto={productoSeleccionado} onCerrar={cerrarDetalle} />
+            <DetalleModal
+                producto={productoSeleccionado}
+                onCerrar={cerrarDetalle}
+                onAgregar={(producto) => {
+                    agregarAlCarrito(producto);
+                    cerrarDetalle();
+                }}
+            />
 
             {/* pie de pagina */}
             <Footer />

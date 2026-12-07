@@ -1,11 +1,13 @@
 import '../css/components/carrito.css';
 
+// lista de productos elegidos con su total
 function Carrito({
   items = [],
   total = 0,
   onCambiarCantidad,
   onQuitar,
   onVaciar,
+  onPedir,
 }) {
   return (
     <aside className="carrito" aria-label="Carrito de compras">
@@ -69,7 +71,7 @@ function Carrito({
             <button
               type="button"
               className="carrito__pedido"
-              onClick={() => {}}
+              onClick={onPedir}
             >
               Hacer pedido
             </button>
