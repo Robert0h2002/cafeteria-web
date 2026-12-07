@@ -1,0 +1,27 @@
+/* mensaje fijo abajo al centro */
+.aviso {
+    position: fixed;
+    bottom: var(--spacing-large);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: var(--spacing-medium);
+    border-radius: var(--radius);
+    background-color: var(--color-primary);
+    color: var(--color-card);
+    box-shadow: var(--shadow);
+    font-weight: 600;
+    text-align: center;
+    /* no estorba al tocar lo que queda debajo */
+    pointer-events: none;
+    animation: aparecer 0.3s ease;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        bottom: 0;
+    }
+}

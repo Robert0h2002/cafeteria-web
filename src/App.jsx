@@ -8,6 +8,7 @@ import Estado from './components/Estado';
 import DetalleModal from './components/DetalleModal';
 import Carrito from './components/Carrito';
 import FormularioPedido from './components/FormularioPedido';
+import Aviso from './components/Aviso';
 import Footer from './components/Footer';
 import { obtenerBebidas, obtenerPostres, obtenerDetalle } from './services/spoonacular';
 import { obtenerCafes } from './services/sampleapis';
@@ -177,6 +178,17 @@ function App() {
         localStorage.setItem('carrito', JSON.stringify(carrito));
     }, [carrito]);
 
+    // aviso que sale al agregar un producto
+    const [aviso, setAviso] = useState(null);
+
+    // al agregar baja al carrito y quita el aviso a los 3 segundos
+    useEffect(() => {
+        if (!aviso) return;
+        document.getElementById('carrito').scrollIntoView({ behavior: 'smooth' });
+        const tiempo = setTimeout(() => setAviso(null), 3000);
+        return () => clearTimeout(tiempo);
+    }, [aviso]);
+
     // agrega un producto o suma uno si ya esta
     const agregarAlCarrito = (producto) => {
         // quita el aviso de carrito vacio y la confirmacion anterior
@@ -190,6 +202,9 @@ function App() {
             }
             return [...actual, { id: producto.id, titulo: producto.titulo, precio: producto.precio, cantidad: 1 }];
         });
+
+        // es un objeto nuevo para que avise aunque se repita el producto
+        setAviso({ texto: `${producto.titulo} agregado al carrito` });
     };
 
     // suma o resta cantidad y quita el producto si llega a cero
@@ -308,7 +323,7 @@ function App() {
                 {mostrar('cafes') && (
                     <section id="cafes" className="menu-section">
                         <h2 className="menu-section__title">Nuestros cafés</h2>
-                        <p className="menu-section__subtitle">Calientes y fríos, desde Sample APIs Coffee.</p>
+                        <p className="menu-section__subtitle">Calientes y fríos, para cualquier hora del día.</p>
 
                         {/* aviso si se usan los cafes propios */}
                         {avisoCafes && (
@@ -435,6 +450,9 @@ function App() {
                     cerrarDetalle();
                 }}
             />
+
+            {/* mensaje al agregar un producto */}
+            <Aviso texto={aviso?.texto} />
 
             {/* pie de pagina */}
             <Footer />
