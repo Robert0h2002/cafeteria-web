@@ -103,3 +103,23 @@
   justify-content: flex-end;
   flex-wrap: wrap;
 }
+
+/* celular botones mas grandes para tocar con el dedo */
+@media (max-width: 600px) {
+  .carrito {
+    padding: var(--spacing-medium);
+  }
+
+  .carrito__btn,
+  .carrito__quitar,
+  .carrito__vaciar,
+  .carrito__pedido {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .carrito__vaciar,
+  .carrito__pedido {
+    flex: 1;
+  }
+}

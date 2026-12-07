@@ -84,3 +84,32 @@
   font-size: var(--font-size-small);
   font-weight: 700;
 }
+
+/* celular logo y tema arriba y el menu abajo */
+@media (max-width: 600px) {
+  .header__container {
+    padding: var(--spacing-small) var(--spacing-medium);
+    gap: 0 var(--spacing-small);
+  }
+
+  .header__logo {
+    font-size: 1.25rem;
+  }
+
+  .header__nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--spacing-small);
+  }
+
+  .header__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .header__toggle {
+    min-height: 44px;
+  }
+}

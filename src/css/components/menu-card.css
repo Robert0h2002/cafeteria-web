@@ -6,6 +6,10 @@
   padding: var(--spacing-large);
 }
 
+.menu-ancla {
+  scroll-margin-top: 72px;
+}
+
 .menu-section__title {
   font-size: var(--font-size-large);
   color: var(--color-primary);
@@ -126,4 +130,20 @@
 
 .menu-card__agregar:hover {
   opacity: 0.92;
+}
+
+/* celular menos relleno y el header mide mas */
+@media (max-width: 600px) {
+  .menu-section {
+    padding: var(--spacing-large) var(--spacing-medium);
+    scroll-margin-top: 105px;
+  }
+
+  .menu-ancla {
+    scroll-margin-top: 105px;
+  }
+
+  .menu-card__agregar {
+    min-height: 44px;
+  }
 }

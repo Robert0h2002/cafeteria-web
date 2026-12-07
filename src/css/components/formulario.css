@@ -60,11 +60,11 @@
 }
 
 .formulario__input--error {
-  border-color: #d9383a;
+  border-color: var(--color-error);
 }
 
 .formulario__error {
-  color: #d9383a;
+  color: var(--color-error);
   font-size: var(--font-size-small);
   font-weight: 500;
 }
@@ -114,4 +114,20 @@
   font-weight: 700;
   padding-top: var(--spacing-small);
   border-top: 1px solid var(--color-border);
+}
+
+/* celular campos y boton a lo ancho */
+@media (max-width: 600px) {
+  .formulario {
+    padding: var(--spacing-medium);
+  }
+
+  .formulario__input,
+  .formulario__boton {
+    min-height: 44px;
+  }
+
+  .formulario__boton {
+    width: 100%;
+  }
 }

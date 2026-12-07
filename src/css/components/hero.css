@@ -44,3 +44,20 @@
   transform: translateY(-2px);
   opacity: 0.95;
 }
+
+/* celular portada mas baja */
+@media (max-width: 600px) {
+  .hero {
+    padding: calc(var(--spacing-large) * 1.5) var(--spacing-medium);
+  }
+
+  .hero__title {
+    font-size: 2rem;
+  }
+
+  .hero__button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

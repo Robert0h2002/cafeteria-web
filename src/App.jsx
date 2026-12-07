@@ -156,7 +156,7 @@ function App() {
             // traduce el detalle al espanol
             const detalle = await traducirDetalle(original);
             // solo si sigue abierta la misma receta
-            setProductoSeleccionado((actual) => (actual && actual.id === detalle.id ? { ...detalle, precio: receta.precio } : actual));
+            setProductoSeleccionado((actual) => (actual && actual.id === detalle.id ? { ...detalle, imagen: receta.imagen, precio: receta.precio } : actual));
         } catch (err) {
             console.error(err);
             // muestra el error dentro de la ventana
@@ -301,9 +301,12 @@ function App() {
                     <p className="menu-section" style={{ textAlign: 'center' }}>Elige al menos una categoría para ver el menú.</p>
                 )}
 
-                {/* seccion de cafes propios */}
+                {/* destino del enlace menu aunque se oculten los cafes */}
+                <div id="menu" className="menu-ancla"></div>
+
+                {/* seccion de cafes de sample apis */}
                 {mostrar('cafes') && (
-                    <section id="menu" className="menu-section">
+                    <section id="cafes" className="menu-section">
                         <h2 className="menu-section__title">Nuestros cafés</h2>
                         <p className="menu-section__subtitle">Calientes y fríos, desde Sample APIs Coffee.</p>
 
