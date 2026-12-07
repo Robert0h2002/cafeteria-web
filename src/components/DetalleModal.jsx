@@ -1,19 +1,26 @@
 import '../css/components/detalle-modal.css';
 
 // ventana con el detalle de un producto
-function DetalleModal({ producto, onCerrar }) {
+function DetalleModal({ producto, onCerrar, onAgregar }) {
   // si no hay producto elegido no se muestra nada
   if (!producto) return null;
 
   const {
     titulo,
+    title,
     imagen,
+    image,
     resumen,
     minutos,
     porciones,
     ingredientes,
     precio,
+    price,
   } = producto;
+
+  const nombreProducto = titulo || title;
+  const imagenProducto = imagen || image;
+  const precioProducto = precio ?? price;
 
   return (
     <div className="modal" onClick={onCerrar} role="dialog" aria-modal="true">
@@ -27,14 +34,14 @@ function DetalleModal({ producto, onCerrar }) {
           ✕
         </button>
 
-        {imagen && (
-          <img src={imagen} alt={titulo} className="modal__imagen" />
+        {imagenProducto && (
+          <img src={imagenProducto} alt={nombreProducto} className="modal__imagen" />
         )}
 
-        <h2 className="modal__titulo">{titulo}</h2>
+        <h2 className="modal__titulo">{nombreProducto}</h2>
 
-        {precio && (
-          <p className="modal__precio">Bs {precio}</p>
+        {precioProducto !== undefined && (
+          <p className="modal__precio">Bs {precioProducto}</p>
         )}
 
         {(minutos || porciones) && (
@@ -58,6 +65,14 @@ function DetalleModal({ producto, onCerrar }) {
             </ul>
           </div>
         )}
+
+        <button
+          type="button"
+          className="modal__agregar"
+          onClick={() => onAgregar?.(producto)}
+        >
+          Agregar al carrito
+        </button>
       </div>
     </div>
   );

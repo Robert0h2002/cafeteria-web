@@ -99,3 +99,21 @@
   font-size: var(--font-size-small);
   color: var(--color-text);
 }
+
+.modal__agregar {
+  align-self: flex-start;
+  background-color: var(--color-primary);
+  color: var(--color-card);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  padding: var(--spacing-small) var(--spacing-medium);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+
+.modal__agregar:hover {
+  opacity: 0.92;
+}
