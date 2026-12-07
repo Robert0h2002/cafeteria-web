@@ -12,7 +12,7 @@ const PRECIO_POSTRE = 15;
 const PRECIO_BEBIDA = 16;
 
 // imagen por si la receta no trae foto
-const IMAGEN_RESPALDO = '/taza.svg';
+const IMAGEN_RESPALDO = `${import.meta.env.BASE_URL}taza.svg`;
 
 // pide una url a la api y revisa los errores
 const pedirApi = async (url) => {
