@@ -9,6 +9,7 @@ import DetalleModal from './components/DetalleModal';
 import Footer from './components/Footer';
 import { obtenerBebidas, obtenerPostres, obtenerDetalle } from './services/spoonacular';
 import { obtenerCafes } from './services/sampleapis';
+import { traducirRecetas, traducirDetalle } from './services/traductor';
 import cafesLocales from './data/cafes';
 
 // componente principal de la pagina
@@ -80,7 +81,8 @@ function App() {
                 setLoadingBebidas(true);
                 setErrorBebidas(null);
                 const datos = await obtenerBebidas();
-                setBebidas(datos);
+                // traduce los nombres al espanol
+                setBebidas(await traducirRecetas(datos));
             } catch (err) {
                 console.error(err);
                 setErrorBebidas(err.message);
@@ -98,7 +100,8 @@ function App() {
                 setLoadingPostres(true);
                 setErrorPostres(null);
                 const datos = await obtenerPostres();
-                setPostres(datos);
+                // traduce los nombres al espanol
+                setPostres(await traducirRecetas(datos));
             } catch (err) {
                 console.error(err);
                 setErrorPostres(err.message);
@@ -144,7 +147,9 @@ function App() {
         // muestra lo que ya se tiene mientras llega el resto
         setProductoSeleccionado({ ...receta, resumen: 'Cargando el detalle...', ingredientes: [] });
         try {
-            const detalle = await obtenerDetalle(receta.id);
+            const original = await obtenerDetalle(receta.id);
+            // traduce el detalle al espanol
+            const detalle = await traducirDetalle(original);
             // solo si sigue abierta la misma receta
             setProductoSeleccionado((actual) => (actual && actual.id === detalle.id ? detalle : actual));
         } catch (err) {
