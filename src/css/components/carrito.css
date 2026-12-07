@@ -110,6 +110,17 @@
     padding: var(--spacing-medium);
   }
 
+  /* nombre arriba y botones abajo en todas las filas */
+  .carrito__item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-small);
+  }
+
+  .carrito__quitar {
+    margin-left: auto;
+  }
+
   .carrito__btn,
   .carrito__quitar,
   .carrito__vaciar,
