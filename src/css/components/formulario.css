@@ -16,6 +16,13 @@
   color: var(--color-primary);
 }
 
+/* separa los campos entre si */
+.formulario form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-medium);
+}
+
 .formulario__campo {
   display: flex;
   flex-direction: column;

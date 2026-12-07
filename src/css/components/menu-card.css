@@ -1,4 +1,6 @@
 .menu-section {
+  /* espacio para que el header fijo no tape el titulo */
+  scroll-margin-top: 72px;
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--spacing-large);

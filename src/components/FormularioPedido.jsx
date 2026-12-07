@@ -1,5 +1,6 @@
 import '../css/components/formulario.css';
 
+// formulario para hacer el pedido y recogerlo en el local
 function FormularioPedido({
   valores = {},
   errores = {},
@@ -98,6 +99,11 @@ function FormularioPedido({
             <span className="formulario__error">{errores.notas}</span>
           )}
         </div>
+
+        {/* error si el carrito esta vacio */}
+        {errores.carrito && (
+          <p className="formulario__error">{errores.carrito}</p>
+        )}
 
         <button type="submit" className="formulario__boton">
           Enviar pedido

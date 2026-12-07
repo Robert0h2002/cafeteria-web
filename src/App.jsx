@@ -7,11 +7,15 @@ import MenuCard from './components/MenuCard';
 import Estado from './components/Estado';
 import DetalleModal from './components/DetalleModal';
 import Carrito from './components/Carrito';
+import FormularioPedido from './components/FormularioPedido';
 import Footer from './components/Footer';
 import { obtenerBebidas, obtenerPostres, obtenerDetalle } from './services/spoonacular';
 import { obtenerCafes } from './services/sampleapis';
 import { traducirRecetas, traducirDetalle } from './services/traductor';
 import cafesLocales from './data/cafes';
+
+// formulario de pedido vacio
+const PEDIDO_VACIO = { nombre: '', telefono: '', horaRecojo: '', notas: '' };
 
 // componente principal de la pagina
 function App() {
@@ -175,23 +179,31 @@ function App() {
 
     // agrega un producto o suma uno si ya esta
     const agregarAlCarrito = (producto) => {
-        const existe = carrito.find((item) => item.id === producto.id);
-        if (existe) {
-            cambiarCantidad(producto.id, 1);
-        } else {
-            setCarrito([...carrito, { id: producto.id, titulo: producto.titulo, precio: producto.precio, cantidad: 1 }]);
-        }
+        // quita el aviso de carrito vacio y la confirmacion anterior
+        setErrores({ ...errores, carrito: undefined });
+        setConfirmacion(null);
+
+        setCarrito((actual) => {
+            const existe = actual.find((item) => item.id === producto.id);
+            if (existe) {
+                return actual.map((item) => (item.id === producto.id ? { ...item, cantidad: item.cantidad + 1 } : item));
+            }
+            return [...actual, { id: producto.id, titulo: producto.titulo, precio: producto.precio, cantidad: 1 }];
+        });
     };
 
     // suma o resta cantidad y quita el producto si llega a cero
     const cambiarCantidad = (id, cambio) => {
-        const actualizado = carrito.map((item) => (item.id === id ? { ...item, cantidad: item.cantidad + cambio } : item));
-        setCarrito(actualizado.filter((item) => item.cantidad > 0));
+        setCarrito((actual) =>
+            actual
+                .map((item) => (item.id === id ? { ...item, cantidad: item.cantidad + cambio } : item))
+                .filter((item) => item.cantidad > 0)
+        );
     };
 
     // quita un producto del carrito
     const quitarDelCarrito = (id) => {
-        setCarrito(carrito.filter((item) => item.id !== id));
+        setCarrito((actual) => actual.filter((item) => item.id !== id));
     };
 
     // deja el carrito sin productos
@@ -202,6 +214,67 @@ function App() {
     // total en bs y cantidad de productos
     const total = carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
     const cantidadTotal = carrito.reduce((suma, item) => suma + item.cantidad, 0);
+
+    // estados del formulario de pedido
+    const [pedido, setPedido] = useState(PEDIDO_VACIO);
+    const [errores, setErrores] = useState({});
+    const [confirmacion, setConfirmacion] = useState(null);
+
+    // guarda lo que se escribe y quita el error de ese campo
+    const cambiarPedido = (campo, valor) => {
+        setPedido({ ...pedido, [campo]: valor });
+        setErrores({ ...errores, [campo]: undefined });
+    };
+
+    // revisa los datos y devuelve los errores encontrados
+    const validarPedido = () => {
+        const nuevos = {};
+
+        if (pedido.nombre.trim().length < 3) {
+            nuevos.nombre = 'Escribe tu nombre (mínimo 3 letras).';
+        }
+
+        // celular boliviano de 8 digitos que empieza con 6 o 7
+        if (!/^[67]\d{7}$/.test(pedido.telefono.trim())) {
+            nuevos.telefono = 'Escribe un celular de 8 dígitos que empiece con 6 o 7.';
+        }
+
+        // horario del local que es distinto el fin de semana
+        const dia = new Date().getDay();
+        const finDeSemana = dia === 0 || dia === 6;
+        const abre = finDeSemana ? '09:00' : '07:30';
+        const cierra = finDeSemana ? '19:00' : '20:30';
+        if (!pedido.horaRecojo || pedido.horaRecojo < abre || pedido.horaRecojo > cierra) {
+            nuevos.horaRecojo = `Elige una hora entre las ${abre} y las ${cierra}.`;
+        }
+
+        if (carrito.length === 0) {
+            nuevos.carrito = 'Agrega al menos un producto al carrito.';
+        }
+
+        return nuevos;
+    };
+
+    // confirma el pedido si todo esta bien
+    const enviarPedido = () => {
+        const nuevos = validarPedido();
+        setErrores(nuevos);
+
+        if (Object.keys(nuevos).length > 0) {
+            setConfirmacion(null);
+            return;
+        }
+
+        // guarda el resumen antes de vaciar todo
+        setConfirmacion({ ...pedido, items: carrito, total });
+        vaciarCarrito();
+        setPedido(PEDIDO_VACIO);
+    };
+
+    // baja hasta el formulario de pedido
+    const irAlPedido = () => {
+        document.getElementById('pedido').scrollIntoView({ behavior: 'smooth' });
+    };
 
     // lo que se muestra en pantalla
     return (
@@ -334,6 +407,18 @@ function App() {
                         onCambiarCantidad={cambiarCantidad}
                         onQuitar={quitarDelCarrito}
                         onVaciar={vaciarCarrito}
+                        onPedir={irAlPedido}
+                    />
+                </section>
+
+                {/* formulario de pedido */}
+                <section id="pedido" className="menu-section">
+                    <FormularioPedido
+                        valores={pedido}
+                        errores={errores}
+                        onCambiar={cambiarPedido}
+                        onEnviar={enviarPedido}
+                        confirmacion={confirmacion}
                     />
                 </section>
             </main>
