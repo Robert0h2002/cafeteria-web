@@ -66,18 +66,14 @@
   cursor: not-allowed;
 }
 
-/* celular campo y boton uno debajo del otro */
+/* celular campo y boton mas altos */
 @media (max-width: 600px) {
   .search-bar {
     padding: 0 var(--spacing-medium);
   }
 
-  .search-bar__controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
+  .search-bar__input,
   .search-bar__boton {
-    width: 100%;
+    min-height: 44px;
   }
 }

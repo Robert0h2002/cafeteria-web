@@ -26,6 +26,9 @@
 
 /* colores del modo oscuro */
 [data-theme='dark'] {
+    /* los iconos del navegador tambien en oscuro */
+    color-scheme: dark;
+
     --color-primary: #d4a373;
     --color-secondary: #a47148;
     --color-background: #1c1612;

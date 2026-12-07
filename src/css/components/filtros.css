@@ -56,18 +56,15 @@
   color: var(--color-primary);
 }
 
-/* En celular bajan de línea y ocupan el ancho disponible */
-/* celular */
+/* celular dos botones por fila */
 @media (max-width: 600px) {
   .filtros {
     padding: 0 var(--spacing-medium);
-    flex-direction: column;
-    align-items: stretch;
   }
 
   .filtros__opcion,
   .filtros__ver-todo {
-    width: 100%;
-    text-align: center;
+    flex: 1 1 40%;
+    min-height: 44px;
   }
 }
