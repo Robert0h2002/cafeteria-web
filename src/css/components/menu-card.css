@@ -1,4 +1,6 @@
 .menu-section {
+  /* espacio para que el header fijo no tape el titulo */
+  scroll-margin-top: 72px;
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--spacing-large);
@@ -106,4 +108,22 @@
 
 .menu-card__price {
   margin-top: auto;
+}
+
+.menu-card__agregar {
+  margin-top: auto;
+  padding: var(--spacing-small) var(--spacing-medium);
+  font-family: var(--font-family);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--color-card);
+  background-color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+
+.menu-card__agregar:hover {
+  opacity: 0.92;
 }

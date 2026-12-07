@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import '../css/components/header.css';
 
 // encabezado con logo menu y modo oscuro
-function Header() {
+function Header({ cantidadCarrito = 0 }) {
   // tema guardado o claro por defecto
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('theme') || 'light';
@@ -30,6 +30,12 @@ function Header() {
           <a href="#inicio" className="header__link">Inicio</a>
           <a href="#menu" className="header__link">Menú</a>
           <a href="#contacto" className="header__link">Contacto</a>
+          <a href="#carrito" className="header__link header__carrito">
+            Carrito
+            <span className="header__contador" aria-label="Cantidad de productos en el carrito">
+              {cantidadCarrito}
+            </span>
+          </a>
         </nav>
 
         <button

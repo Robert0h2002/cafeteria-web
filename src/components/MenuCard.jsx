@@ -1,7 +1,12 @@
 import '../css/components/menu-card.css';
 
 // tarjeta de un producto del menu
-function MenuCard({ title, image, price, tag, description, onClick }) {
+function MenuCard({ title, image, price, tag, description, onClick, onAgregar }) {
+  const handleAgregar = (e) => {
+    e.stopPropagation();
+    onAgregar?.();
+  };
+
   return (
     <article className="menu-card" onClick={onClick}>
       <img src={image} alt={title} className="menu-card__image" loading="lazy" />
@@ -14,6 +19,13 @@ function MenuCard({ title, image, price, tag, description, onClick }) {
         {price !== undefined && (
           <p className="menu-card__price">Bs {price}</p>
         )}
+        <button
+          type="button"
+          className="menu-card__agregar"
+          onClick={handleAgregar}
+        >
+          Agregar al carrito
+        </button>
       </div>
     </article>
   );

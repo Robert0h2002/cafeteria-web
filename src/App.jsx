@@ -6,9 +6,16 @@ import Filtros from './components/Filtros';
 import MenuCard from './components/MenuCard';
 import Estado from './components/Estado';
 import DetalleModal from './components/DetalleModal';
+import Carrito from './components/Carrito';
+import FormularioPedido from './components/FormularioPedido';
 import Footer from './components/Footer';
 import { obtenerBebidas, obtenerPostres, obtenerDetalle } from './services/spoonacular';
-import cafes from './data/cafes';
+import { obtenerCafes } from './services/sampleapis';
+import { traducirRecetas, traducirDetalle } from './services/traductor';
+import cafesLocales from './data/cafes';
+
+// formulario de pedido vacio
+const PEDIDO_VACIO = { nombre: '', telefono: '', horaRecojo: '', notas: '' };
 
 // componente principal de la pagina
 function App() {
@@ -38,6 +45,28 @@ function App() {
     // una seccion se muestra si su categoria esta elegida
     const mostrar = (categoria) => categorias.includes(categoria);
 
+    // estados de los cafes
+    const [cafes, setCafes] = useState([]);
+    const [loadingCafes, setLoadingCafes] = useState(true);
+    const [avisoCafes, setAvisoCafes] = useState(null);
+
+    // carga los cafes de sample apis y si falla usa los nuestros
+    useEffect(() => {
+        const cargarCafes = async () => {
+            try {
+                const datos = await obtenerCafes();
+                setCafes(datos);
+            } catch (err) {
+                console.error(err);
+                setCafes(cafesLocales);
+                setAvisoCafes('No se pudo conectar con la API de cafés, mostramos nuestro menú propio.');
+            } finally {
+                setLoadingCafes(false);
+            }
+        };
+        cargarCafes();
+    }, []);
+
     // estados de las bebidas
     const [bebidas, setBebidas] = useState([]);
     const [loadingBebidas, setLoadingBebidas] = useState(true);
@@ -57,7 +86,8 @@ function App() {
                 setLoadingBebidas(true);
                 setErrorBebidas(null);
                 const datos = await obtenerBebidas();
-                setBebidas(datos);
+                // traduce los nombres al espanol
+                setBebidas(await traducirRecetas(datos));
             } catch (err) {
                 console.error(err);
                 setErrorBebidas(err.message);
@@ -75,7 +105,8 @@ function App() {
                 setLoadingPostres(true);
                 setErrorPostres(null);
                 const datos = await obtenerPostres();
-                setPostres(datos);
+                // traduce los nombres al espanol
+                setPostres(await traducirRecetas(datos));
             } catch (err) {
                 console.error(err);
                 setErrorPostres(err.message);
@@ -112,7 +143,7 @@ function App() {
             imagen: cafe.imagen,
             resumen: cafe.descripcion,
             precio: cafe.precio,
-            ingredientes: []
+            ingredientes: cafe.ingredientes || []
         });
     };
 
@@ -121,9 +152,11 @@ function App() {
         // muestra lo que ya se tiene mientras llega el resto
         setProductoSeleccionado({ ...receta, resumen: 'Cargando el detalle...', ingredientes: [] });
         try {
-            const detalle = await obtenerDetalle(receta.id);
+            const original = await obtenerDetalle(receta.id);
+            // traduce el detalle al espanol
+            const detalle = await traducirDetalle(original);
             // solo si sigue abierta la misma receta
-            setProductoSeleccionado((actual) => (actual && actual.id === detalle.id ? detalle : actual));
+            setProductoSeleccionado((actual) => (actual && actual.id === detalle.id ? { ...detalle, precio: receta.precio } : actual));
         } catch (err) {
             console.error(err);
             // muestra el error dentro de la ventana
@@ -136,11 +169,118 @@ function App() {
         setProductoSeleccionado(null);
     };
 
+    // carrito guardado o vacio por defecto
+    const [carrito, setCarrito] = useState(JSON.parse(localStorage.getItem('carrito')) || []);
+
+    // guarda el carrito para que siga al recargar
+    useEffect(() => {
+        localStorage.setItem('carrito', JSON.stringify(carrito));
+    }, [carrito]);
+
+    // agrega un producto o suma uno si ya esta
+    const agregarAlCarrito = (producto) => {
+        // quita el aviso de carrito vacio y la confirmacion anterior
+        setErrores({ ...errores, carrito: undefined });
+        setConfirmacion(null);
+
+        setCarrito((actual) => {
+            const existe = actual.find((item) => item.id === producto.id);
+            if (existe) {
+                return actual.map((item) => (item.id === producto.id ? { ...item, cantidad: item.cantidad + 1 } : item));
+            }
+            return [...actual, { id: producto.id, titulo: producto.titulo, precio: producto.precio, cantidad: 1 }];
+        });
+    };
+
+    // suma o resta cantidad y quita el producto si llega a cero
+    const cambiarCantidad = (id, cambio) => {
+        setCarrito((actual) =>
+            actual
+                .map((item) => (item.id === id ? { ...item, cantidad: item.cantidad + cambio } : item))
+                .filter((item) => item.cantidad > 0)
+        );
+    };
+
+    // quita un producto del carrito
+    const quitarDelCarrito = (id) => {
+        setCarrito((actual) => actual.filter((item) => item.id !== id));
+    };
+
+    // deja el carrito sin productos
+    const vaciarCarrito = () => {
+        setCarrito([]);
+    };
+
+    // total en bs y cantidad de productos
+    const total = carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
+    const cantidadTotal = carrito.reduce((suma, item) => suma + item.cantidad, 0);
+
+    // estados del formulario de pedido
+    const [pedido, setPedido] = useState(PEDIDO_VACIO);
+    const [errores, setErrores] = useState({});
+    const [confirmacion, setConfirmacion] = useState(null);
+
+    // guarda lo que se escribe y quita el error de ese campo
+    const cambiarPedido = (campo, valor) => {
+        setPedido({ ...pedido, [campo]: valor });
+        setErrores({ ...errores, [campo]: undefined });
+    };
+
+    // revisa los datos y devuelve los errores encontrados
+    const validarPedido = () => {
+        const nuevos = {};
+
+        if (pedido.nombre.trim().length < 3) {
+            nuevos.nombre = 'Escribe tu nombre (mínimo 3 letras).';
+        }
+
+        // celular boliviano de 8 digitos que empieza con 6 o 7
+        if (!/^[67]\d{7}$/.test(pedido.telefono.trim())) {
+            nuevos.telefono = 'Escribe un celular de 8 dígitos que empiece con 6 o 7.';
+        }
+
+        // horario del local que es distinto el fin de semana
+        const dia = new Date().getDay();
+        const finDeSemana = dia === 0 || dia === 6;
+        const abre = finDeSemana ? '09:00' : '07:30';
+        const cierra = finDeSemana ? '19:00' : '20:30';
+        if (!pedido.horaRecojo || pedido.horaRecojo < abre || pedido.horaRecojo > cierra) {
+            nuevos.horaRecojo = `Elige una hora entre las ${abre} y las ${cierra}.`;
+        }
+
+        if (carrito.length === 0) {
+            nuevos.carrito = 'Agrega al menos un producto al carrito.';
+        }
+
+        return nuevos;
+    };
+
+    // confirma el pedido si todo esta bien
+    const enviarPedido = () => {
+        const nuevos = validarPedido();
+        setErrores(nuevos);
+
+        if (Object.keys(nuevos).length > 0) {
+            setConfirmacion(null);
+            return;
+        }
+
+        // guarda el resumen antes de vaciar todo
+        setConfirmacion({ ...pedido, items: carrito, total });
+        vaciarCarrito();
+        setPedido(PEDIDO_VACIO);
+    };
+
+    // baja hasta el formulario de pedido
+    const irAlPedido = () => {
+        document.getElementById('pedido').scrollIntoView({ behavior: 'smooth' });
+    };
+
     // lo que se muestra en pantalla
     return (
         <>
-            {/* encabezado con modo oscuro */}
-            <Header />
+            {/* encabezado con modo oscuro y contador del carrito */}
+            <Header cantidadCarrito={cantidadTotal} />
 
             <main>
                 {/* portada */}
@@ -165,18 +305,26 @@ function App() {
                 {mostrar('cafes') && (
                     <section id="menu" className="menu-section">
                         <h2 className="menu-section__title">Nuestros cafés</h2>
-                        <p className="menu-section__subtitle">Preparados con café boliviano.</p>
+                        <p className="menu-section__subtitle">Calientes y fríos, desde Sample APIs Coffee.</p>
 
-                        {cafesFiltrados.length === 0 ? (
-                            <p className="menu-section__empty">
-                                No hay cafés que coincidan con "{busqueda}".
-                            </p>
-                        ) : (
+                        {/* aviso si se usan los cafes propios */}
+                        {avisoCafes && (
+                            <p className="menu-section__subtitle">{avisoCafes}</p>
+                        )}
+
+                        <Estado
+                            loading={loadingCafes}
+                            error={null}
+                            vacio={!loadingCafes && cafesFiltrados.length === 0}
+                        />
+
+                        {!loadingCafes && cafesFiltrados.length > 0 && (
                             <div className="menu-grid">
                                 {cafesFiltrados.map((cafe) => (
                                     <MenuCard
                                         key={cafe.id}
                                         onClick={() => abrirCafe(cafe)}
+                                        onAgregar={() => agregarAlCarrito(cafe)}
                                         title={cafe.titulo}
                                         image={cafe.imagen}
                                         tag="Café"
@@ -208,9 +356,11 @@ function App() {
                                     <MenuCard
                                         key={postre.id}
                                         onClick={() => abrirReceta(postre)}
+                                        onAgregar={() => agregarAlCarrito(postre)}
                                         title={postre.titulo}
                                         image={postre.imagen}
                                         tag="Postre"
+                                        price={postre.precio}
                                     />
                                 ))}
                             </div>
@@ -237,19 +387,51 @@ function App() {
                                     <MenuCard
                                         key={bebida.id}
                                         onClick={() => abrirReceta(bebida)}
+                                        onAgregar={() => agregarAlCarrito(bebida)}
                                         title={bebida.titulo}
                                         image={bebida.imagen}
                                         tag="Bebida"
+                                        price={bebida.precio}
                                     />
                                 ))}
                             </div>
                         )}
                     </section>
                 )}
+
+                {/* carrito de compras */}
+                <section id="carrito" className="menu-section">
+                    <Carrito
+                        items={carrito}
+                        total={total}
+                        onCambiarCantidad={cambiarCantidad}
+                        onQuitar={quitarDelCarrito}
+                        onVaciar={vaciarCarrito}
+                        onPedir={irAlPedido}
+                    />
+                </section>
+
+                {/* formulario de pedido */}
+                <section id="pedido" className="menu-section">
+                    <FormularioPedido
+                        valores={pedido}
+                        errores={errores}
+                        onCambiar={cambiarPedido}
+                        onEnviar={enviarPedido}
+                        confirmacion={confirmacion}
+                    />
+                </section>
             </main>
 
             {/* ventana con el detalle del producto */}
-            <DetalleModal producto={productoSeleccionado} onCerrar={cerrarDetalle} />
+            <DetalleModal
+                producto={productoSeleccionado}
+                onCerrar={cerrarDetalle}
+                onAgregar={(producto) => {
+                    agregarAlCarrito(producto);
+                    cerrarDetalle();
+                }}
+            />
 
             {/* pie de pagina */}
             <Footer />
