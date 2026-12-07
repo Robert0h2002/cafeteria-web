@@ -19,7 +19,7 @@ Materia: SIS-214 Tecnologías Web I — UCB, 2/2026.
 | API | Para qué | Clave |
 |---|---|---|
 | [Spoonacular](https://spoonacular.com/food-api/docs) | Postres, bebidas y su detalle | Sí, gratis |
-| [Sample APIs Coffee](https://sampleapis.com/api-list/coffee) | Cafés calientes y fríos | No |
+| [Sample APIs Coffee](https://github.com/jermbo/SampleAPIs) | Cafés calientes y fríos | No |
 | [MyMemory](https://mymemory.translated.net/doc/spec.php) | Traduce al español los postres y bebidas | No |
 
 Si Sample APIs no responde se usa la copia de sus datos en GitHub, y si también falla, los cafés de `src/data/cafes.js`. Si MyMemory falla, el texto queda en inglés.
