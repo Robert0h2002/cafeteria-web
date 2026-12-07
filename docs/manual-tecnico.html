@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Manual técnico - Cafetería</title>
+<style>
+  @page { size: A4; margin: 18mm; @bottom-right { content: counter(page); font: 9pt 'Segoe UI', Arial, sans-serif; color: #6b5b4f; } }
+  @page :first { @bottom-right { content: ''; } }
+  :root { --cafe: #6f4e37; --claro: #f8f3ec; --borde: #e0d3c3; --texto: #2d2018; --suave: #6b5b4f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: var(--texto); }
+  .portada { height: 255mm; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+  .portada__materia { color: var(--suave); font-size: 12pt; margin: 0 0 10mm; }
+  .portada h1 { font-size: 34pt; line-height: 1.1; color: var(--cafe); margin: 0 0 4mm; }
+  .portada__sub { font-size: 14pt; margin: 0 0 24mm; max-width: 140mm; }
+  .portada dl { display: grid; grid-template-columns: 34mm 1fr; gap: 2mm 4mm; margin: 0; padding-top: 6mm; border-top: 2px solid var(--cafe); }
+  .portada dt { font-weight: 600; }
+  .portada dd { margin: 0; }
+  h2 { font-size: 17pt; color: var(--cafe); margin: 9mm 0 3mm; break-after: avoid; }
+  .etiqueta, p:has(+ pre), p:has(+ ul), p:has(+ table) { break-after: avoid; }
+  h3 { font-size: 12pt; margin: 6mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  a { color: var(--cafe); }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: var(--claro); padding: 0 1mm; border-radius: 2px; white-space: nowrap; }
+  pre { font-family: Consolas, monospace; font-size: 8.8pt; line-height: 1.45; background: var(--claro); border: 1px solid var(--borde); border-radius: 4px; padding: 3mm 4mm; margin: 0 0 4mm; white-space: pre-wrap; break-inside: avoid; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.5pt; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { text-align: left; background: var(--cafe); color: #fff; font-weight: 600; padding: 1.6mm 2.4mm; }
+  td { border-bottom: 1px solid var(--borde); padding: 1.6mm 2.4mm; vertical-align: top; }
+  .nota { border: 1px solid var(--borde); background: var(--claro); border-radius: 4px; padding: 3mm 4mm; margin: 0 0 4mm; break-inside: avoid; }
+  svg { width: 100%; height: auto; display: block; margin: 2mm 0 4mm; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <p class="portada__materia">SIS-214 Tecnologías Web I · Universidad Católica Boliviana</p>
+  <h1>Manual técnico</h1>
+  <p class="portada__sub">Página web de una cafetería con menú desde tres APIs, carrito en bolivianos y pedido para recoger.</p>
+  <dl>
+    <dt>Equipo</dt><dd>Jhon (datos y lógica) y Eddy (interfaz y estilos)</dd>
+    <dt>Fecha</dt><dd>7 de diciembre de 2026</dd>
+    <dt>Repositorio</dt><dd><a href="https://github.com/Robert0h2002/cafeteria-web">github.com/Robert0h2002/cafeteria-web</a></dd>
+    <dt>Página</dt><dd><a href="https://robert0h2002.github.io/cafeteria-web/">robert0h2002.github.io/cafeteria-web</a></dd>
+  </dl>
+</section>
+
+<h2>1. Arquitectura y tecnologías</h2>
+<p>Es una aplicación de una sola página que corre por completo en el navegador. No tiene servidor propio ni base de datos: los datos vienen de tres APIs públicas y lo que elige el usuario se guarda en su navegador.</p>
+
+<table>
+  <thead><tr><th>Tecnología</th><th>Versión</th><th>Para qué se usa</th></tr></thead>
+  <tbody>
+    <tr><td>React y React DOM</td><td>19.3</td><td>Componentes, estado y dibujo de la página</td></tr>
+    <tr><td>Vite</td><td>8.3</td><td>Servidor de desarrollo y compilación</td></tr>
+    <tr><td>Node.js</td><td>20.19 o superior de la 20, o 22.12 en adelante</td><td>Solo para instalar, desarrollar y compilar. El proyecto se hizo con la 22.23</td></tr>
+    <tr><td>oxlint</td><td>1.94</td><td>Revisa el código en busca de errores comunes</td></tr>
+    <tr><td>CSS propio</td><td>—</td><td>Variables CSS y nombres de clases con BEM</td></tr>
+  </tbody>
+</table>
+<p>No se usan librerías como Axios, Tailwind, Bootstrap o React Router. Las peticiones se hacen con <code>fetch</code> y los estilos están escritos a mano. La fuente Poppins se carga desde Google Fonts.</p>
+
+<h3>Cómo se conectan las partes</h3>
+<svg viewBox="0 0 700 330" role="img" aria-label="App pide los datos a los servicios y los reparte a los componentes" font-family="Segoe UI, Arial" font-size="12">
+  <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b5b4f"/></marker></defs>
+  <g fill="none" stroke="#6b5b4f" stroke-width="1.3">
+    <path d="M206 48H264" marker-start="url(#f)" marker-end="url(#f)"/><path d="M206 118H264" marker-start="url(#f)" marker-end="url(#f)"/><path d="M206 188H264" marker-start="url(#f)" marker-end="url(#f)"/>
+    <path d="M426 48H470V100H508" marker-end="url(#f)"/><path d="M426 118H508" marker-end="url(#f)"/><path d="M426 188H470V136H508" marker-end="url(#f)"/>
+    <path d="M590 152V234" marker-start="url(#f)" marker-end="url(#f)"/>
+    <path d="M540 84V52" marker-start="url(#f)" marker-end="url(#f)"/>
+  </g>
+  <g fill="#fff" stroke="#6f4e37" stroke-width="1.3">
+    <rect x="20" y="24" width="186" height="48" rx="6"/><rect x="20" y="94" width="186" height="48" rx="6"/><rect x="20" y="164" width="186" height="48" rx="6"/>
+    <rect x="266" y="24" width="160" height="48" rx="6"/><rect x="266" y="94" width="160" height="48" rx="6"/><rect x="266" y="164" width="160" height="48" rx="6"/>
+    <rect x="510" y="8" width="170" height="42" rx="6"/>
+  </g>
+  <rect x="510" y="86" width="170" height="64" rx="6" fill="#6f4e37"/>
+  <rect x="266" y="236" width="414" height="76" rx="6" fill="#f8f3ec" stroke="#6f4e37" stroke-width="1.3"/>
+  <g text-anchor="middle" fill="#2d2018">
+    <text x="113" y="45" font-weight="600">Spoonacular</text><text x="113" y="61">postres y bebidas</text>
+    <text x="113" y="115" font-weight="600">Sample APIs Coffee</text><text x="113" y="131">cafés</text>
+    <text x="113" y="185" font-weight="600">MyMemory</text><text x="113" y="201">traducción al español</text>
+    <text x="346" y="53" font-weight="600">spoonacular.js</text><text x="346" y="123" font-weight="600">sampleapis.js</text><text x="346" y="193" font-weight="600">traductor.js</text>
+    <text x="595" y="34" font-weight="600">localStorage</text>
+    <text x="473" y="260" font-weight="600">Componentes</text>
+    <text x="473" y="279">Header, Hero, SearchBar, Filtros, MenuCard, Estado,</text>
+    <text x="473" y="296">DetalleModal, Carrito, FormularioPedido, Footer</text>
+  </g>
+  <g text-anchor="middle" fill="#fff"><text x="595" y="114" font-weight="600">App.jsx</text><text x="595" y="132">estado y lógica</text></g>
+</svg>
+<p><code>App.jsx</code> es el único componente que conoce los datos del menú, el carrito y el pedido. Llama a los servicios, guarda los resultados en su estado y los pasa por props. Los componentes avisan lo que hace el usuario con funciones como <code>onAgregar</code> o <code>onCambiar</code>. La excepción es <code>Header</code>, que maneja por su cuenta el modo claro u oscuro.</p>
+
+<h2>2. Instalación y ejecución local</h2>
+<h3>Requisitos</h3>
+<ul>
+  <li>Node.js 20.19 o superior de la 20, o 22.12 en adelante, que ya incluye npm. Se comprueba con <code>node -v</code>.</li>
+  <li>Git, para clonar el repositorio.</li>
+  <li>Una clave gratuita de Spoonacular, que se obtiene en <a href="https://spoonacular.com/food-api/console">spoonacular.com/food-api/console</a>.</li>
+</ul>
+
+<h3>Pasos</h3>
+<ol>
+  <li>Clonar el repositorio y entrar a la carpeta:
+    <pre>git clone https://github.com/Robert0h2002/cafeteria-web.git
+cd cafeteria-web</pre></li>
+  <li>Instalar las dependencias:
+    <pre>npm install</pre></li>
+  <li>Crear el archivo <code>.env</code> en la raíz, copiando <code>.env.example</code>, y poner la clave propia:
+    <pre>VITE_SPOONACULAR_KEY=TU_API_KEY_AQUI</pre></li>
+  <li>Iniciar el servidor de desarrollo y abrir <code>http://localhost:5173</code>:
+    <pre>npm run dev</pre></li>
+</ol>
+<p>Si se cambia el <code>.env</code> con el servidor corriendo, hay que detenerlo con Ctrl + C y volver a iniciarlo.</p>
+
+<h3>Variables de entorno</h3>
+<table>
+  <thead><tr><th>Variable</th><th>Obligatoria</th><th>Qué guarda</th></tr></thead>
+  <tbody><tr><td><code>VITE_SPOONACULAR_KEY</code></td><td>Sí</td><td>Clave de Spoonacular. Sin ella no cargan los postres ni las bebidas; los cafés sí</td></tr></tbody>
+</table>
+<p>El prefijo <code>VITE_</code> es necesario para que Vite entregue la variable al código del navegador. Sample APIs y MyMemory no usan clave.</p>
+<div class="nota"><strong>Sobre la clave.</strong> El <code>.env</code> está en <code>.gitignore</code> y no se sube a GitHub. Aun así, como no hay servidor propio, la clave viaja en cada petición y se puede ver en la pestaña Red del navegador. Se aceptó porque es una clave del plan gratuito, sin tarjeta. Para ocultarla haría falta un servidor intermedio.</div>
+
+<h3>Comandos</h3>
+<table>
+  <thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>npm run dev</code></td><td>Servidor de desarrollo con recarga automática</td></tr>
+    <tr><td><code>npm run build</code></td><td>Compila la versión final en la carpeta <code>dist</code></td></tr>
+    <tr><td><code>npm run preview</code></td><td>Muestra en local la versión compilada</td></tr>
+    <tr><td><code>npm run lint</code></td><td>Revisa el código con oxlint</td></tr>
+  </tbody>
+</table>
+
+<h3>Publicación</h3>
+<p>La página se publica en GitHub Pages. Cada vez que se une un cambio a <code>main</code>, el flujo <code>.github/workflows/publicar.yml</code> instala las dependencias, compila y publica la carpeta <code>dist</code>. La clave se lee del secreto <code>VITE_SPOONACULAR_KEY</code> del repositorio. En <code>vite.config.js</code> se usa <code>base: './'</code> para que las rutas funcionen dentro de <code>/cafeteria-web/</code>.</p>
+
+<h2>3. Estructura de carpetas</h2>
+<pre>cafeteria-web/
+├── .github/workflows/publicar.yml   Publica la página en GitHub Pages
+├── docs/                            Manuales del proyecto
+├── public/
+│   ├── img/cafes/                   Fotos de los cafés propios
+│   ├── favicon.svg
+│   └── taza.svg                     Imagen para recetas sin foto
+├── src/
+│   ├── main.jsx                     Monta App en la página
+│   ├── App.jsx                      Estado y lógica de toda la página
+│   ├── components/                  Un archivo por componente
+│   ├── services/
+│   │   ├── spoonacular.js           Postres, bebidas y detalle
+│   │   ├── sampleapis.js            Cafés
+│   │   └── traductor.js             Traducción con MyMemory
+│   ├── data/cafes.js                6 cafés propios de respaldo
+│   └── css/
+│       ├── main.css                 Importa los estilos base y los de Estado
+│       ├── base/                    Variables de color y medidas, y reset
+│       └── components/              Un archivo CSS por componente
+├── .env.example                     Modelo del archivo .env
+├── index.html
+├── package.json
+└── vite.config.js</pre>
+
+<h3>Componentes</h3>
+<table>
+  <thead><tr><th>Componente</th><th>Props</th><th>Qué muestra</th></tr></thead>
+  <tbody>
+    <tr><td><code>Header</code></td><td><code>cantidadCarrito</code></td><td>Logo, enlaces, contador del carrito y botón de modo oscuro</td></tr>
+    <tr><td><code>Hero</code></td><td>—</td><td>Portada con el botón “Ver menú”</td></tr>
+    <tr><td><code>SearchBar</code></td><td><code>valor</code>, <code>onCambiar</code></td><td>Buscador y botón “Limpiar”</td></tr>
+    <tr><td><code>Filtros</code></td><td><code>categorias</code>, <code>onCambiar</code>, <code>onVerTodo</code></td><td>Botones de categoría; se pueden elegir varias</td></tr>
+    <tr><td><code>MenuCard</code></td><td><code>title</code>, <code>image</code>, <code>price</code>, <code>tag</code>, <code>description</code>, <code>onClick</code>, <code>onAgregar</code></td><td>Tarjeta de un producto</td></tr>
+    <tr><td><code>Estado</code></td><td><code>loading</code>, <code>error</code>, <code>vacio</code>, <code>onReintentar</code></td><td>Cargando, error con “Reintentar” o sin resultados</td></tr>
+    <tr><td><code>DetalleModal</code></td><td><code>producto</code>, <code>onCerrar</code>, <code>onAgregar</code></td><td>Ventana con el detalle del producto</td></tr>
+    <tr><td><code>Carrito</code></td><td><code>items</code>, <code>total</code>, <code>onCambiarCantidad</code>, <code>onQuitar</code>, <code>onVaciar</code>, <code>onPedir</code></td><td>Productos elegidos, cantidades y total</td></tr>
+    <tr><td><code>FormularioPedido</code></td><td><code>valores</code>, <code>errores</code>, <code>onCambiar</code>, <code>onEnviar</code>, <code>confirmacion</code></td><td>Formulario, errores y confirmación</td></tr>
+    <tr><td><code>Footer</code></td><td>—</td><td>Dirección, horario y redes</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Integración con las APIs</h2>
+<table>
+  <thead><tr><th>API</th><th>Para qué</th><th>Clave</th><th>Límite gratis</th><th>Documentación</th></tr></thead>
+  <tbody>
+    <tr><td>Spoonacular</td><td>Postres, bebidas y detalle</td><td>Sí</td><td>50 puntos por día</td><td><a href="https://spoonacular.com/food-api/docs">spoonacular.com/food-api/docs</a></td></tr>
+    <tr><td>Sample APIs Coffee</td><td>Cafés calientes y fríos</td><td>No</td><td>No publicado</td><td><a href="https://github.com/jermbo/SampleAPIs">github.com/jermbo/SampleAPIs</a></td></tr>
+    <tr><td>MyMemory</td><td>Traducir de inglés a español</td><td>No</td><td>5000 caracteres por día</td><td><a href="https://mymemory.translated.net/doc/spec.php">mymemory.translated.net/doc</a></td></tr>
+  </tbody>
+</table>
+
+<h3>Endpoints utilizados</h3>
+<table>
+  <thead><tr><th style="width:15mm">Método</th><th style="width:53mm">Ruta</th><th>Parámetros enviados</th><th style="width:40mm">Función</th></tr></thead>
+  <tbody>
+    <tr><td>GET</td><td>https://api.spoonacular.com<br /><code>/recipes/complexSearch</code></td><td><code>apiKey</code>, <code>type=dessert</code>, <code>includeIngredients=coffee</code>, <code>sort=popularity</code>, <code>excludeIngredients</code> (alcohol), <code>number=8</code></td><td><code>obtenerPostres()</code></td></tr>
+    <tr><td>GET</td><td>https://api.spoonacular.com<br /><code>/recipes/complexSearch</code></td><td><code>apiKey</code>, <code>type=beverage</code>, <code>sort=popularity</code>, <code>excludeIngredients</code> (alcohol), <code>number=8</code></td><td><code>obtenerBebidas()</code></td></tr>
+    <tr><td>GET</td><td>https://api.spoonacular.com<br /><code>/recipes/{id}/information</code></td><td><code>id</code> en la ruta, <code>apiKey</code></td><td><code>obtenerDetalle(id)</code></td></tr>
+    <tr><td>GET</td><td>https://api.sampleapis.com<br /><code>/coffee/hot</code></td><td>Ninguno</td><td><code>obtenerCafes()</code></td></tr>
+    <tr><td>GET</td><td>https://api.sampleapis.com<br /><code>/coffee/iced</code></td><td>Ninguno</td><td><code>obtenerCafes()</code></td></tr>
+    <tr><td>GET</td><td>https://api.mymemory.translated.net<br /><code>/get</code></td><td><code>q</code> (texto, hasta 500 caracteres), <code>langpair=en|es</code></td><td><code>traducir(texto)</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Estructura de las respuestas</h3>
+<p>Se muestran solo los campos que usa la página.</p>
+<p class="etiqueta"><code>/recipes/complexSearch</code></p>
+<pre>{
+  "results": [
+    { "id": 642648, "title": "Favorite Moist Chocolate Cake",
+      "image": "https://img.spoonacular.com/recipes/642648-312x231.jpg" }
+  ]
+}</pre>
+<p class="etiqueta"><code>/recipes/{id}/information</code></p>
+<pre>{
+  "id": 642648,
+  "title": "Favorite Moist Chocolate Cake",
+  "image": "https://img.spoonacular.com/recipes/642648-556x370.jpg",
+  "summary": "Texto del resumen con etiquetas HTML",
+  "readyInMinutes": 45,
+  "servings": 12,
+  "extendedIngredients": [ { "original": "3/4 cup baking cocoa" } ]
+}</pre>
+<p class="etiqueta"><code>/coffee/hot</code> y <code>/coffee/iced</code></p>
+<pre>[
+  { "id": 2, "title": "Latte",
+    "description": "As the most popular coffee drink out there...",
+    "ingredients": ["Espresso", "Steamed milk"],
+    "image": "https://images.unsplash.com/photo-1561882468-9110e03e0f78" }
+]</pre>
+<p class="etiqueta"><code>/get</code> de MyMemory</p>
+<pre>{ "responseData": { "translatedText": "Té helado" }, "responseStatus": 200 }</pre>
+
+<h3>Cómo se adaptan los datos</h3>
+<p>Cada servicio convierte la respuesta a los nombres del proyecto: <code>id</code>, <code>titulo</code>, <code>imagen</code>, <code>precio</code> y, en el detalle, <code>resumen</code>, <code>minutos</code>, <code>porciones</code> e <code>ingredientes</code>. Si una API cambia, solo se toca su servicio.</p>
+<ul>
+  <li><strong>Precios:</strong> ninguna API los trae. Los cafés usan la lista <code>PRECIOS</code> de <code>sampleapis.js</code>; los postres cuestan Bs 15 y las bebidas Bs 16, en <code>spoonacular.js</code>.</li>
+  <li><strong>Cafés:</strong> se dejan solo los que llevan café, tienen foto y no tienen ron. Sus textos en español están en el propio servicio.</li>
+  <li><strong>Resumen:</strong> se quitan las etiquetas HTML y se dejan las dos primeras oraciones.</li>
+</ul>
+
+<h3>Asincronía</h3>
+<p>Las peticiones usan <code>async/await</code> dentro de <code>useEffect</code>. Cada sección tiene su estado de carga, así que una puede fallar sin afectar a las demás.</p>
+<pre>const cargarPostres = async () => {
+    try {
+        setLoadingPostres(true);
+        setErrorPostres(null);
+        const datos = await obtenerPostres();
+        // traduce los nombres al espanol
+        setPostres(await traducirRecetas(datos));
+    } catch (err) {
+        console.error(err);
+        setErrorPostres(err.message);
+    } finally {
+        setLoadingPostres(false);
+    }
+};</pre>
+
+<h3>Control de errores</h3>
+<table>
+  <thead><tr><th>Situación</th><th>Qué hace la página</th></tr></thead>
+  <tbody>
+    <tr><td>Spoonacular responde 401</td><td>Muestra “API Key inválida. Revisa el archivo .env”</td></tr>
+    <tr><td>Spoonacular responde 402 (límite del día)</td><td>Muestra “Se acabaron los puntos del día de Spoonacular. Intenta mañana.”</td></tr>
+    <tr><td>Spoonacular responde otro error, como 404 o 500</td><td>Muestra “Error en la petición a la API.”</td></tr>
+    <tr><td>No hay conexión con Spoonacular</td><td>Muestra “Error de conexión. Revisa tu internet.”</td></tr>
+    <tr><td>Sample APIs falla</td><td>Usa la copia de los mismos datos en el repositorio de Sample APIs en GitHub</td></tr>
+    <tr><td>También falla esa copia</td><td>Muestra los 6 cafés de <code>cafes.js</code> con un aviso</td></tr>
+    <tr><td>MyMemory falla o llega a su límite</td><td>Deja el texto en inglés</td></tr>
+  </tbody>
+</table>
+<p>En las secciones de postres y bebidas el error aparece con un botón “Reintentar”, que vuelve a hacer la petición. En la ventana de detalle, el mensaje aparece en el lugar del resumen.</p>
+
+<h2>5. Decisiones de diseño</h2>
+<h3>Gestión del estado</h3>
+<p>Se usan solo los hooks <code>useState</code> y <code>useEffect</code>. El estado está en <code>App.jsx</code> porque varios componentes lo comparten: por ejemplo, el carrito lo usan <code>Header</code>, <code>MenuCard</code>, <code>DetalleModal</code>, <code>Carrito</code> y el formulario. Para el tamaño del proyecto no hizo falta Context ni Redux.</p>
+<p>Las listas filtradas, el total y la cantidad de productos no se guardan en el estado: se calculan en cada dibujo con <code>.filter()</code> y <code>.reduce()</code>, así nunca quedan desactualizados.</p>
+
+<h3>Qué se guarda en localStorage</h3>
+<table>
+  <thead><tr><th>Clave</th><th>Contenido</th><th>Cuánto dura</th></tr></thead>
+  <tbody>
+    <tr><td><code>theme</code></td><td>Modo claro u oscuro</td><td>Hasta que se cambie</td></tr>
+    <tr><td><code>categorias</code></td><td>Categorías elegidas en los filtros</td><td>Hasta que se cambie</td></tr>
+    <tr><td><code>carrito</code></td><td>Productos, precios y cantidades</td><td>Hasta vaciarlo o hacer el pedido</td></tr>
+    <tr><td><code>menu-cafes</code>, <code>menu-postres</code>, <code>menu-bebidas</code></td><td>Listas del menú</td><td>El día en que se pidieron</td></tr>
+    <tr><td><code>detalle-{id}</code></td><td>Detalle de una receta</td><td>Sin vencimiento</td></tr>
+    <tr><td><code>traduccion-{texto}</code></td><td>Traducción de un texto</td><td>Sin vencimiento</td></tr>
+  </tbody>
+</table>
+<p>Guardar las respuestas evita gastar los límites gratuitos: al recargar la página el mismo día no se vuelven a pedir las listas.</p>
+
+<h3>Buscador y filtros</h3>
+<p>El buscador filtra los productos que ya están en la página, por nombre. Se probó buscar en toda la API, pero aparecían recetas que no están en el menú y cada búsqueda gastaba puntos.</p>
+
+<h3>Pedido</h3>
+<p>Al no haber servidor, el pedido no se envía: la página lo valida, muestra la confirmación y vacía el carrito. Las reglas están en <code>validarPedido()</code>:</p>
+<ul>
+  <li>nombre de 3 letras o más;</li>
+  <li>celular de 8 dígitos que empiece con 6 o 7, con la expresión <code>/^[67]\d{7}$/</code>;</li>
+  <li>hora entre 07:30 y 20:30 de lunes a viernes, o entre 09:00 y 19:00 el fin de semana;</li>
+  <li>al menos un producto en el carrito.</li>
+</ul>
+
+<h3>Estilos y diseño responsivo</h3>
+<ul>
+  <li><strong>BEM:</strong> cada componente tiene su bloque, como <code>carrito</code>, <code>carrito__item</code> o <code>filtros__opcion--activa</code>, para que los nombres no choquen.</li>
+  <li><strong>Variables CSS:</strong> los colores y medidas están en <code>variables.css</code>. El modo oscuro solo cambia esas variables con <code>[data-theme='dark']</code>.</li>
+  <li><strong>Grid:</strong> las tarjetas van en 1 columna en celular, 2 desde 640 px, 3 desde 960 px y 4 desde 1200 px.</li>
+  <li><strong>Flexbox:</strong> ordena el encabezado, los filtros, el carrito y el formulario.</li>
+  <li><strong>Media queries:</strong> hasta 600 px el encabezado es más compacto y los botones miden al menos 44 px de alto para tocarlos con el dedo.</li>
+</ul>
+
+</body>
+</html>
